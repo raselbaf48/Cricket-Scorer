@@ -467,7 +467,7 @@ function playerStats(name){
     let played=false;
     m.innings.forEach(i=>{
       i.batters.forEach(b=>{
-        if(b.name===name&&(b.batted||b.balls>0||b.out)){
+        if(b.name===name&&(b.batted||b.balls>0||b.runs>0||b.out)){
           played=true;s.batInn++;s.runs+=b.runs;s.balls+=b.balls;s.fours+=b.fours;s.sixes+=b.sixes;
           if(!b.out)s.notOuts++;if(b.runs>s.best)s.best=b.runs;
           if(b.runs>=30&&b.runs<50)s.thirties++;if(b.runs>=50&&b.runs<100)s.fifties++;
@@ -480,7 +480,7 @@ function playerStats(name){
         }
       });
       i.bowlers.forEach(bw=>{
-        if(bw.name===name&&bw.balls>0){
+        if(bw.name===name&&(bw.balls>0||bw.wickets>0||bw.runs>0)){
           played=true;s.bowlInn++;s.bowlBalls+=bw.balls;s.maidens+=bw.maidens||0;
           s.wickets+=bw.wickets;s.bowlRuns+=bw.runs;
           if(bw.wickets>s.bestW){s.bestW=bw.wickets;s.bestBowl=bw.wickets+'/'+bw.runs}
@@ -1320,10 +1320,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798685154 -->
+<!-- build 1798685213 -->
 <script>
 (function(){
-  var BUILD='1798685154';
+  var BUILD='1798685213';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
