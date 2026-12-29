@@ -1055,7 +1055,7 @@ function vEditMatch(){
       <tr id="em-outrow-${ii}-${bi}" style="display:${b.out?'table-row':'none'}"><td colspan="7">
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <select id="em-kind-${ii}-${bi}" onchange="kindChange(${ii},${bi})" style="padding:9px;border:1px solid #bdbdbd;border-radius:6px">
-          ${['Bowled','Catch out','Run out','Stumping','LBW','Hit wicket'].map(k=>`<option ${b.how&&b.how.toLowerCase().includes(k.split(' ')[0].toLowerCase())?'selected':''}>${k}</option>`).join('')}
+          <option value="">Select</option>${['Bowled','Catch out','Run out','Stumping','LBW','Hit wicket'].map(k=>`<option ${b.how&&b.how.toLowerCase().includes(k.split(' ')[0].toLowerCase())?'selected':''}>${k}</option>`).join('')}
         </select>
         <input id="em-help-${ii}-${bi}" onfocus="emSuggest(this,${ii})" placeholder="Who helped?" value="${esc(b.help||'')}" style="flex:1;min-width:120px;padding:9px;border:1px solid #bdbdbd;border-radius:6px">
         <input id="em-bowl-${ii}-${bi}" onfocus="emSuggest(this,${ii})" placeholder="Bowler" value="${esc(b.bowl||'')}" style="flex:1;min-width:120px;padding:9px;border:1px solid #bdbdbd;border-radius:6px">
@@ -1310,10 +1310,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798684315 -->
+<!-- build 1798684553 -->
 <script>
 (function(){
-  var BUILD='1798684315';
+  var BUILD='1798684553';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
