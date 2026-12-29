@@ -148,6 +148,9 @@ body.fixedwin #app{height:100dvh;overflow:hidden}
 main{padding-top:10px}
 
 .teamcard{margin-bottom:8px!important;padding:10px 12px!important}
+
+.modal{align-items:center;padding:20px}
+.sheet{border-radius:4px;max-width:520px}
 </style></head><body>
 <header><h1><b>Cricket</b> <span style="font-weight:300">scorer</span></h1><div class="hicons"><span onclick="go('matches')" style="cursor:pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5S10.5 3.17 10.5 4v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg></span><span onclick="go('settings')" style="cursor:pointer"><svg width="25" height="25" viewBox="0 0 24 24" fill="#fff"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></span></div></header>
 <main id="app"></main>
@@ -179,7 +182,7 @@ function showSuggest(input){
   if(!names.length)return;
   const d=document.createElement('div');d.id='suggestBox';
   d.style.cssText='position:absolute;left:0;right:12%;top:100%;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:200;border-radius:2px;max-height:260px;overflow-y:auto';
-  d.innerHTML=names.map(n=>`<button data-name="${esc(n)}" style="display:block;width:100%;text-align:left;background:none;border:0;font-size:16px;padding:13px 16px;cursor:pointer;line-height:1.3">${esc(n)}</button>`).join('');
+  d.innerHTML=names.map(n=>`<button data-name="${esc(n)}" style="display:block;width:100%;text-align:left;background:none;border:0;font-size:16px;padding:12px 16px;margin:0;cursor:pointer;line-height:1.25">${esc(n)}</button>`).join('');
   const wrap=input.parentElement;wrap.style.position='relative';wrap.appendChild(d);
   d.querySelectorAll('button').forEach(b=>b.addEventListener('mousedown',e=>{
     e.preventDefault();input.value=b.dataset.name;
@@ -373,14 +376,14 @@ function vTeams(){
     return `<div class="teamcard" onclick="teamIdx=${i};view='teamDetail';render()" style="cursor:pointer"><div class="avatar">${esc(initials(t.name))}</div>
     <div style="flex:1"><div class="nm">${esc(t.name)}</div>
     <div class="st">Matches:<b>${r.played}</b>Won:<b>${r.won}</b>Lost:<b>${r.lost}</b></div></div>
-    <button class="iconbtn" onclick="event.stopPropagation();editTeam(${i})">✏️</button>
-    <button class="iconbtn" onclick="event.stopPropagation();delTeam(${i})">🗑️</button></div>`;
+    <button class="iconbtn" onclick="event.stopPropagation();editTeam(${i})"><svg width="22" height="22" viewBox="0 0 24 24" fill="#616161"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button>
+    <button class="iconbtn" onclick="event.stopPropagation();delTeam(${i})"><svg width="22" height="22" viewBox="0 0 24 24" fill="#616161"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button></div>`;
   }).join(''):'<div class="empty">No saved teams yet.<br>+ button দিয়ে team add করো।</div>')
   +`<button class="fab" onclick="createTeamDialog()">+</button>`;
 }
 function createTeamDialog(editIdx){
   const t=editIdx!=null?DB.teams[editIdx]:null;
-  modal(`<h3 style="color:#212121;font-size:20px">${t?'Edit team':'Create team'}</h3>
+  modal(`<h3 style="color:#212121;font-size:20px">${t?'Update team':'Create team'}</h3>
   <input id="newTeam" class="uinput" placeholder="Enter team name" value="${t?esc(t.name):''}" style="border-bottom:2px solid #3d7a33">
   <div style="display:flex;justify-content:flex-end;gap:34px;margin-top:26px">
     <button onclick="closeModal()" style="background:none;border:0;color:#3d7a33;font-size:15px;font-weight:600;cursor:pointer">CANCEL</button>
@@ -1089,10 +1092,10 @@ render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798673292 -->
+<!-- build 1798675232 -->
 <script>
 (function(){
-  var BUILD='1798673292';
+  var BUILD='1798675232';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
