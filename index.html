@@ -135,6 +135,7 @@ nav button .ic{line-height:1}
 <main id="app"></main>
 <nav id="nav"></nav>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<script>window.addEventListener('error',function(e){try{var a=document.getElementById('app');if(a&&!a.innerHTML.trim()){a.innerHTML='<div style="padding:40px 20px;text-align:center"><h3>Cricket Scorer</h3><p>Something went wrong loading.</p><button onclick="location.reload()" style="padding:14px 28px;border:0;border-radius:10px;background:#3d7a33;color:#fff;font-size:16px">Reload</button></div>'}}catch(_){}});</script>
 <script>
 const KEY='cricketScorer.v1';
 let DB=JSON.parse(localStorage.getItem(KEY)||'{"matches":[],"teams":[]}');if(!DB.teams)DB.teams=[];
@@ -151,7 +152,8 @@ function oversFmt(b){return Math.floor(b/6)+'.'+(b%6)}
 function sr(r,b){return b?(r/b*100).toFixed(1):'0.0'}
 function econ(r,b){return b?(r/(b/6)).toFixed(2):'0.00'}
 
-function render(){
+function render(){try{renderInner()}catch(e){console.error(e);view='new';curId=null;try{renderInner()}catch(_){}}}}
+function renderInner(){
   const bare=['score','board','opening','bowler','wicket'].includes(view);
   document.querySelector('header').style.display=bare?'none':'flex';
   $('#nav').style.display=bare?'none':'flex';
