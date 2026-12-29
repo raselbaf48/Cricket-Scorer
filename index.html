@@ -186,10 +186,10 @@ body.dark .toggle{background:#424242}
 body.dark .toggle.on{background:#43a047}
 body{overflow-x:hidden}table.sb{table-layout:fixed;width:100%}
 
-table.sb th:first-child,table.sb td:first-child{width:44%}
+table.sbcard th:first-child,table.sbcard td:first-child{width:44%}
 table.sb td{padding:10px 4px}
-table.sb .muted{white-space:nowrap;font-size:12px}
-table.sb{font-size:14px}
+table.sbcard .muted{white-space:nowrap;font-size:12px}
+table.sbcard{font-size:14px}
 *{transition:background-color .35s,color .35s,opacity .35s,transform .35s}
 </style></head><body>
 <header><div><h1><b>Cricket</b> <span style="font-weight:300">scorer</span></h1><div style="font-size:13px;opacity:.92;margin-top:1px">Version - 1.9</div></div><div class="hicons"><span onclick="go('matches')" style="cursor:pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5S10.5 3.17 10.5 4v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg></span><span onclick="go('settings')" style="cursor:pointer"><svg width="25" height="25" viewBox="0 0 24 24" fill="#fff"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></span></div></header>
@@ -976,13 +976,13 @@ function inningsCard(m,i,title){
   <div class="teambar" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'">
     <span>${esc(i.battingTeam)}</span><span>${i.score}-${i.wickets} (${oversFmt(i.balls)})<span style="margin-left:28px">⌃</span></span></div>
   <div>
-  <table class="sb"><tr class="sbhead"><th>Batsman</th><th class="r">R</th><th class="r">B</th><th class="r">4s</th><th class="r">6s</th><th class="r">SR</th></tr>
+  <table class="sb sbcard"><tr class="sbhead"><th>Batsman</th><th class="r">R</th><th class="r">B</th><th class="r">4s</th><th class="r">6s</th><th class="r">SR</th></tr>
   ${i.batters.filter(b=>b.batted).map(b=>`<tr><td>${esc(b.name)}<div class="muted">${b.out?esc(b.how):(b.how||'not out')}</div></td>
     <td class="r">${b.runs}</td><td class="r">${b.balls}</td><td class="r">${b.fours}</td><td class="r">${b.sixes}</td><td class="r">${sr(b.runs,b.balls)}</td></tr>`).join('')}
   <tr><td>Extras</td><td colspan="5" class="r">${exTot}&nbsp;&nbsp;${ex.b} B, ${ex.lb} LB, ${ex.wd} WD, ${ex.nb} NB, ${ex.p||0} P</td></tr>
   <tr><td>Total</td><td colspan="5" class="r">${i.score}-${i.wickets} (${oversFmt(i.balls)})&nbsp;&nbsp;${crr}</td></tr>
   </table>
-  <table class="sb"><tr class="sbhead"><th>Bowler</th><th class="r">O</th><th class="r">M</th><th class="r">R</th><th class="r">W</th><th class="r">ER</th></tr>
+  <table class="sb sbcard"><tr class="sbhead"><th>Bowler</th><th class="r">O</th><th class="r">M</th><th class="r">R</th><th class="r">W</th><th class="r">ER</th></tr>
   ${i.bowlers.map(b=>`<tr><td>${esc(b.name)}</td><td class="r">${oversFmt(b.balls)}</td><td class="r">${b.maidens||0}</td><td class="r">${b.runs}</td><td class="r">${b.wickets}</td><td class="r">${econ(b.runs,b.balls)}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">No bowler yet</td></tr>'}
   </table>
   ${i.fow.length?`<p class="muted" style="padding:0 12px">Fall of wickets: ${i.fow.map(esc).join(' • ')}</p>`:''}
@@ -1309,10 +1309,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798683979 -->
+<!-- build 1798684226 -->
 <script>
 (function(){
-  var BUILD='1798683979';
+  var BUILD='1798684226';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
