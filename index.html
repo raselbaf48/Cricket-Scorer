@@ -147,7 +147,7 @@ body.fixedwin #app{height:100dvh;overflow:hidden}
 const KEY='cricketScorer.v1';
 let DB=JSON.parse(localStorage.getItem(KEY)||'{"matches":[],"teams":[]}');if(!DB.teams)DB.teams=[];
 let view='new', curId=null, tossWinner='A', optChoice='bat', advOpen=false, fmt='T20';
-let extraSel=null, boardTab='sb', pendingMatch=null, wkKind='Bowled', wkCrossed=false, wkRuns=0, teamIdx=null, playerEditIdx=null, statsName='', statsTab='Batting';
+let extraSel=null, boardTab='sb', pendingMatch=null, wkKind='Bowled', wkCrossed=false, wkRuns=0, teamIdx=null, playerEditIdx=null, statsName='', statsTab='Batting', wkOpen=false;
 let SET=JSON.parse(localStorage.getItem('cricketScorer.set')||'{"pp":11,"nb":true,"nbRe":true,"nbRun":1,"wd":true,"wdRe":true,"wdRun":1}');
 function saveSet(){localStorage.setItem('cricketScorer.set',JSON.stringify(SET))}
 const $=s=>document.querySelector(s);
@@ -626,9 +626,12 @@ function vWicket(){
   const needHelp=['Catch out','Stumping','Run out striker','Run out non-striker'].includes(wkKind);
   $('#app').innerHTML=`<div class="mhead"><div class="row1"><button class="ic" onclick="view='score';render()">←</button><span class="ttl">Fall of wicket</span></div></div>
   <div class="sec">How wicket fall?</div>
-  <select id="wkSel" onchange="wkKind=this.value;render()" style="border:0;background:transparent;font-size:16px;padding:14px 2px;width:100%">
-    ${['Bowled','Catch out','Run out striker','Run out non-striker','Stumping','LBW','Hit wicket'].map(k=>`<option ${k===wkKind?'selected':''}>${k}</option>`).join('')}
-  </select>
+  <div style="position:relative">
+    <button onclick="wkOpen=!wkOpen;render()" style="width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #bdbdbd;font-size:16px;padding:14px 2px;cursor:pointer;display:flex;justify-content:space-between">${wkKind}<span style="color:#616161">▾</span></button>
+    ${wkOpen?`<div style="position:absolute;left:0;right:12%;top:100%;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:50;border-radius:2px">
+      ${['Bowled','Catch out','Run out striker','Run out non-striker','Stumping','LBW','Hit wicket'].map(k=>`<button onclick="wkKind='${k}';wkOpen=false;render()" style="display:block;width:100%;text-align:left;background:none;border:0;font-size:16px;padding:18px 16px;cursor:pointer">${k}</button>`).join('')}
+    </div>`:''}
+  </div>
   ${wkKind==='Catch out'?`<button class="chk ${wkCrossed?'on':''}" onclick="wkCrossed=!wkCrossed;render()" style="margin:10px 0"><span class="box">${wkCrossed?'✓':''}</span>Did batsmen crossed?</button>`:''}
   ${needHelp?`<div class="sec">Who helped?</div>
   <input id="wkHelp" class="uinput" list="helpList" style="margin-bottom:8px">
@@ -983,10 +986,10 @@ render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798565005 -->
+<!-- build 1798565072 -->
 <script>
 (function(){
-  var BUILD='1798565005';
+  var BUILD='1798565072';
   fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
     var m=t.match(/<!-- build (\d+) -->/);
     if(m&&m[1]!==BUILD&&!location.search.includes('v='+m[1]))
