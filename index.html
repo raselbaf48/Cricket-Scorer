@@ -152,7 +152,7 @@ main{padding-top:10px}
 .modal{align-items:center;padding:20px}
 .sheet{border-radius:4px;max-width:520px}
 
-nav{bottom:var(--kb,0px)!important}
+nav{bottom:0!important}
 
 body.dark{background:#121212;color:#e0e0e0}
 body.dark .card,body.dark .teamcard,body.dark nav,body.dark .sheet{background:#1e1e1e;color:#e0e0e0}
@@ -1032,10 +1032,9 @@ function vEditMatch(){
     html+=`<div class="teambar" style="border-radius:8px 8px 0 0"><span>${esc(x.battingTeam)}</span><span id="em-head-${ii}">${x.score}-${x.wickets} (${oversFmt(x.balls)})</span></div>
     <div class="card" style="border-radius:0 0 8px 8px">
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap"><span>Score</span>${num('em-score-'+ii,x.score)}<span>Wickets</span>${num('em-wk-'+ii,x.wickets)}<span>Balls</span>${num('em-balls-'+ii,x.balls)}</div>
-    <table class="sb"><tr class="sbhead"><th style="width:28%">Batsman</th><th style="text-align:center">In At</th><th style="text-align:center">R</th><th style="text-align:center">B</th><th style="text-align:center">4s</th><th style="text-align:center">6s</th><th style="text-align:center">Out</th></tr>`;
+    <table class="sb"><tr class="sbhead"><th style="text-align:center">In At</th><th style="width:28%">Batsman</th><th style="text-align:center">R</th><th style="text-align:center">B</th><th style="text-align:center">4s</th><th style="text-align:center">6s</th><th style="text-align:center">Out</th></tr>`;
     x.batters.forEach((b,bi)=>{
-      html+=`<tr><td style="font-weight:600">${esc(b.name)}<div class="muted" id="em-howtxt-${ii}-${bi}">${b.out?esc(b.how):'not out'}</div></td>
-      <td style="text-align:center">${num('em-in-'+ii+'-'+bi,b.inAt||bi+1)}</td><td class="r">${num('em-br-'+ii+'-'+bi,b.runs)}</td><td class="r">${num('em-bb-'+ii+'-'+bi,b.balls)}</td>
+      html+=`<tr><td style="text-align:center">${num('em-in-'+ii+'-'+bi,b.inAt||bi+1)}</td><td style="font-weight:600">${esc(b.name)}<div class="muted" id="em-howtxt-${ii}-${bi}">${b.out?esc(b.how):'not out'}</div></td><td class="r">${num('em-br-'+ii+'-'+bi,b.runs)}</td><td class="r">${num('em-bb-'+ii+'-'+bi,b.balls)}</td>
       <td class="r">${num('em-b4-'+ii+'-'+bi,b.fours)}</td><td class="r">${num('em-b6-'+ii+'-'+bi,b.sixes)}</td>
       <td><input type="checkbox" id="em-out-${ii}-${bi}" ${b.out?'checked':''} onchange="toggleOut(${ii},${bi})" style="width:22px;height:22px"></td></tr>
       <tr id="em-outrow-${ii}-${bi}" style="display:${b.out?'table-row':'none'}"><td colspan="7">
@@ -1043,8 +1042,8 @@ function vEditMatch(){
         <select id="em-kind-${ii}-${bi}" onchange="kindChange(${ii},${bi})" style="padding:9px;border:1px solid #bdbdbd;border-radius:6px">
           ${['Bowled','Catch out','Run out','Stumping','LBW','Hit wicket'].map(k=>`<option ${b.how&&b.how.toLowerCase().includes(k.split(' ')[0].toLowerCase())?'selected':''}>${k}</option>`).join('')}
         </select>
-        <input id="em-help-${ii}-${bi}" placeholder="Who helped?" value="${esc(b.help||'')}" style="flex:1;min-width:120px;padding:9px;border:1px solid #bdbdbd;border-radius:6px">
-        <input id="em-bowl-${ii}-${bi}" placeholder="Bowler" value="${esc(b.bowl||'')}" style="flex:1;min-width:120px;padding:9px;border:1px solid #bdbdbd;border-radius:6px">
+        <input id="em-help-${ii}-${bi}" onfocus="emSuggest(this,${ii})" placeholder="Who helped?" value="${esc(b.help||'')}" style="flex:1;min-width:120px;padding:9px;border:1px solid #bdbdbd;border-radius:6px">
+        <input id="em-bowl-${ii}-${bi}" onfocus="emSuggest(this,${ii})" placeholder="Bowler" value="${esc(b.bowl||'')}" style="flex:1;min-width:120px;padding:9px;border:1px solid #bdbdbd;border-radius:6px">
         </div></td></tr>`;
     });
     html+=`</table>
@@ -1071,6 +1070,11 @@ function addEditPlayer(ii){
   const x=m.innings[ii];
   if(!x.batters.some(b=>b.name===name))x.batters.push({name,runs:0,balls:0,fours:0,sixes:0,out:false,how:'',batted:false,inAt:x.batters.length+1});
   addToTeam(x.battingTeam,name);save();render();
+}
+function emSuggest(input,ii){
+  const m=cur();const x=m.innings[ii];
+  const t=DB.teams.find(t=>t.name.toLowerCase()===x.bowlingTeam.toLowerCase());
+  showSuggest(input,t?t.players:[]);
 }
 function kindChange(ii,bi){
   const k=document.getElementById('em-kind-'+ii+'-'+bi).value;
@@ -1273,10 +1277,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798682092 -->
+<!-- build 1798682516 -->
 <script>
 (function(){
-  var BUILD='1798682092';
+  var BUILD='1798682516';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
