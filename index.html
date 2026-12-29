@@ -914,4 +914,15 @@ render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798562786 --></body></html>
+<!-- build 1798563978 -->
+<script>
+(function(){
+  var BUILD='1798563978';
+  fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
+    var m=t.match(/<!-- build (\d+) -->/);
+    if(m&&m[1]!==BUILD&&!location.search.includes('v='+m[1]))
+      location.replace(location.pathname+'?v='+m[1]);
+  }).catch(()=>{});
+})();
+</script>
+</body></html>
