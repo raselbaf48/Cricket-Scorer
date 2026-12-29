@@ -903,7 +903,7 @@ function afterBall(m,i,legal,forceDone){
   else if(legal&&i.balls%6===0){
     const bowl=i.bowlers[i.bowler];
     if(i.overRuns===0&&bowl)bowl.maidens=(bowl.maidens||0)+1;
-    i.overHistory.push({over:i.balls/6,bowler:bowl?bowl.name:'',balls:[...i.thisOver],runs:i.overRuns,score:i.score,wickets:i.wickets});
+    i.overHistory.push({over:i.balls/6,bowler:bowl?bowl.name:'',pair:(i.batters[i.striker]?i.batters[i.striker].name:'')+' & '+(i.batters[i.nonStriker]?i.batters[i.nonStriker].name:''),balls:[...i.thisOver],runs:i.overRuns,score:i.score,wickets:i.wickets});
     i.overRuns=0;swapStrike(i);i.thisOver=[];i.pendingBowler=true;save();view='bowler';render();return}
   save();render();
 }
@@ -975,13 +975,17 @@ function vBoard(){
     if(m.status==='done')html+=`<div class="result">🏆 ${esc(m.result)}</div>`;
     html+=m.innings.map((x,idx)=>inningsCard(m,x,idx)).join('<div style="height:14px"></div>');
   }else{
-    html+=m.innings.map((x,idx)=>`<div class="sec">${['1st','2nd','3rd','4th'][idx]} Innings — ${esc(x.battingTeam)}</div>
-    <div class="card">${x.overHistory.length?x.overHistory.map(o=>`<div class="matchitem"><b>Over ${o.over}</b> <span class="muted">${esc(o.bowler)}</span>
-      <div class="thisover">${o.balls.map(b=>`<span class="ball ${b==='W'?'w':b==='5'?'f5':(b==='4'||b==='6')?'f':''}">${esc(b)}</span>`).join('')}</div>
-      <div class="s">${o.runs} runs • ${x.battingTeam} ${o.score}-${o.wickets}</div></div>`).join('')
-      :'<div class="empty">No completed over yet.</div>'}
-    ${x.thisOver.length?`<div class="matchitem"><b>This over</b><div class="thisover">${x.thisOver.map(b=>`<span class="ball ${b==='W'?'w':b==='5'?'f5':(b==='4'||b==='6')?'f':''}">${esc(b)}</span>`).join('')}</div></div>`:''}
-    </div>`).join('');
+    const chip=b=>`<span style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;font-size:16px;margin-right:10px;background:${b==='6'?'#43a047':(b==='4'||b==='5')?'#d97c2b':b==='W'?'#c62828':'#fff'};color:${(b==='6'||b==='4'||b==='5'||b==='W')?'#fff':'#212121'};border:1px solid #e0e0e0">${esc(b)}</span>`;
+    html+=m.innings.map(x=>{
+      const rows=[...x.overHistory].reverse().map(o=>`<div style="display:flex;gap:18px;padding:14px 4px;border-bottom:1px solid #e0e0e0">
+        <div style="width:86px;flex:none"><div style="font-size:17px">Ov ${o.over}</div><div style="color:#616161;margin-top:26px">${o.runs} Runs</div></div>
+        <div><div style="font-size:17px;margin-bottom:14px">${esc(o.bowler)} to ${esc(o.pair||'')}</div><div>${o.balls.map(chip).join('')}</div></div></div>`).join('');
+      const cur=x.thisOver.length?`<div style="display:flex;gap:18px;padding:14px 4px;border-bottom:1px solid #e0e0e0">
+        <div style="width:86px;flex:none"><div style="font-size:17px">Ov ${x.overHistory.length+1}</div><div style="color:#616161;margin-top:26px">${x.overRuns||0} Runs</div></div>
+        <div><div style="font-size:17px;margin-bottom:14px">${esc(x.bowlers[x.bowlerIdx]?x.bowlers[x.bowlerIdx].name:'')} to ${esc(x.batters[x.striker]?x.batters[x.striker].name:'')} &amp; ${esc(x.batters[x.nonStriker]?x.batters[x.nonStriker].name:'')}</div><div>${x.thisOver.map(chip).join('')}</div></div></div>`:'';
+      return cur+rows;
+    }).join('');
+    if(!html.includes('Ov '))html+='<div class="empty">No completed over yet.</div>';
   }
   $('#app').innerHTML=html;
 }
@@ -1124,10 +1128,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798678440 -->
+<!-- build 1798678573 -->
 <script>
 (function(){
-  var BUILD='1798678440';
+  var BUILD='1798678573';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
