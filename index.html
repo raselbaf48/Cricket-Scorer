@@ -1121,6 +1121,11 @@ function saveEditMatch(resume){
     });
     x.extras={b:val('em-xb-'+ii),lb:val('em-xl-'+ii),wd:val('em-xw-'+ii),nb:val('em-xn-'+ii),p:val('em-xp-'+ii)};
   });
+  // addOutNamesToTeam
+  m.innings.forEach(x=>x.batters.forEach(b=>{
+    if(b.help)addToTeam(x.bowlingTeam,b.help);
+    if(b.bowl)addToTeam(x.bowlingTeam,b.bowl);
+  }));
   m.innings.forEach(x=>x.batters.sort((a,b)=>(a.inAt||99)-(b.inAt||99)));
   // advanceStriker: out batsman cannot stay on strike
   m.innings.forEach(x=>{
@@ -1277,10 +1282,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798682516 -->
+<!-- build 1798682719 -->
 <script>
 (function(){
-  var BUILD='1798682516';
+  var BUILD='1798682719';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
