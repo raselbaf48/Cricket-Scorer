@@ -1010,6 +1010,13 @@ function vBoard(){
 function editMatch(id){curId=id;view='editMatch';render()}
 function vEditMatch(){
   const m=cur();if(!m){view='matches';return render()}
+  // mergeTeamMembers: team members appear in edit even if not in match
+  m.innings.forEach(x=>{
+    const t=DB.teams.find(t=>t.name.toLowerCase()===x.battingTeam.toLowerCase());
+    if(t)t.players.forEach(p=>{if(!x.batters.some(b=>b.name===p))x.batters.push({name:p,runs:0,balls:0,fours:0,sixes:0,out:false,how:'',batted:false})});
+    const bt=DB.teams.find(t=>t.name.toLowerCase()===x.bowlingTeam.toLowerCase());
+    if(bt)bt.players.forEach(p=>{if(!x.bowlers.some(b=>b.name===p))x.bowlers.push({name:p,balls:0,maidens:0,runs:0,wickets:0})});
+  });
   const num=(id,v)=>`<input id="${id}" type="number" min="0" value="${v}" oninput="autoEdit()" style="width:64px;padding:8px;border:1px solid #bdbdbd;border-radius:6px;font-size:15px">`;
   let html=`<div class="backbar"><button onclick="view='matches';render()">←</button>Edit Match</div>`;
   m.innings.forEach((x,ii)=>{
@@ -1208,10 +1215,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798680379 -->
+<!-- build 1798680444 -->
 <script>
 (function(){
-  var BUILD='1798680379';
+  var BUILD='1798680444';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
