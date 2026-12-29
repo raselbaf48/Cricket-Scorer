@@ -201,7 +201,7 @@ table.sbcard{font-size:14px}
 const KEY='cricketScorer.v1';
 let DB=JSON.parse(localStorage.getItem(KEY)||'{"matches":[],"teams":[]}');if(!DB.teams)DB.teams=[];
 let view='new', curId=null, tossWinner='A', optChoice='bat', advOpen=false, fmt='';window._ov='';
-let extraSel=null, boardTab='sb', pendingMatch=null, wkKind='Bowled', wkCrossed=false, wkRuns=0, teamIdx=null, playerEditIdx=null, statsName='', statsTab='Batting', wkOpen=false;
+let extraSel=null, boardTab='sb', editInn=0, pendingMatch=null, wkKind='Bowled', wkCrossed=false, wkRuns=0, teamIdx=null, playerEditIdx=null, statsName='', statsTab='Batting', wkOpen=false;
 let SET=JSON.parse(localStorage.getItem('cricketScorer.set')||'{"pp":11,"nb":true,"nbRe":true,"nbRun":1,"wd":true,"wdRe":true,"wdRun":1}');
 function saveSet(){localStorage.setItem('cricketScorer.set',JSON.stringify(SET))}
 const $=s=>document.querySelector(s);
@@ -1045,8 +1045,10 @@ function vEditMatch(){
   const num=(id,v)=>`<input id="${id}" type="number" min="0" value="${v?v:''}" placeholder="0" onfocus="this.setSelectionRange(this.value.length,this.value.length)" oninput="autoEdit()" style="width:40px;padding:7px 1px;border:1px solid #bdbdbd;border-radius:6px;font-size:15px;text-align:center">`;
   let html=`<div class="backbar"><button onclick="view='matches';render()">←</button>Edit Match</div>
   <div class="card" style="display:flex;gap:10px;align-items:center"><span>Players per team</span>
-  <input id="em-ppt" type="number" min="2" value="${m.playersPerTeam||11}" style="width:70px;padding:9px;border:1px solid #bdbdbd;border-radius:6px;text-align:center"></div>`;
+  <input id="em-ppt" type="number" min="2" value="${m.pp||m.playersPerTeam||11}" style="width:70px;padding:9px;border:1px solid #bdbdbd;border-radius:6px;text-align:center"></div>`;
+  html+=`<div style="display:flex;gap:8px;margin-bottom:12px">${m.innings.map((x,ii)=>`<button onclick="editInn=${ii};render()" style="flex:1;padding:12px;border:0;border-radius:8px;font-size:15px;background:${editInn===ii?'#3d7a33':'#e0e0e0'};color:${editInn===ii?'#fff':'#212121'}">${['1st','2nd','3rd','4th'][ii]} Inn</button>`).join('')}</div>`;
   m.innings.forEach((x,ii)=>{
+    if(ii!==editInn)return;
     html+=`<div class="teambar" style="border-radius:8px 8px 0 0"><span>${esc(x.battingTeam)}</span><span id="em-head-${ii}">${x.score}-${x.wickets} (${oversFmt(x.balls)})</span></div>
     <div class="card" style="border-radius:0 0 8px 8px">
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap"><span>Score</span>${num('em-score-'+ii,x.score)}<span>Wickets</span>${num('em-wk-'+ii,x.wickets)}<span>Balls</span>${num('em-balls-'+ii,x.balls)}</div>
@@ -1186,7 +1188,9 @@ function saveEditMatch(resume){
       if(nxt>=0){x.nonStriker=nxt;x.batters[nxt].batted=true}
     }
   });
-  const ppt=document.getElementById('em-ppt');if(ppt)m.playersPerTeam=parseInt(ppt.value)||m.playersPerTeam;
+  const ppt=document.getElementById('em-ppt');if(ppt){m.pp=parseInt(ppt.value)||m.pp;m.playersPerTeam=m.pp}
+  // allOutEdit
+  m.innings.forEach(x=>{if(x.wickets>=(m.pp||11)-1)x.done=true});
   if(m.status==='done'&&resume)m.status='live';
   save();
   if(resume){view='score'}else{view='matches'}
@@ -1331,10 +1335,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798685317 -->
+<!-- build 1798686588 -->
 <script>
 (function(){
-  var BUILD='1798685317';
+  var BUILD='1798686588';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
