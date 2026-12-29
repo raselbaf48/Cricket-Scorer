@@ -1148,6 +1148,7 @@ function saveEditMatch(resume){
   }
   const txt=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
   m.innings.forEach((x,ii)=>{
+    if(ii!==editInn)return;
     x.score=val('em-score-'+ii);x.wickets=val('em-wk-'+ii);x.balls=val('em-balls-'+ii);
     x.batters.forEach((b,bi)=>{
       b.inAt=val('em-in-'+ii+'-'+bi)||bi+1;b.runs=val('em-br-'+ii+'-'+bi);b.balls=val('em-bb-'+ii+'-'+bi);
@@ -1335,10 +1336,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798686588 -->
+<!-- build 1798686757 -->
 <script>
 (function(){
-  var BUILD='1798686588';
+  var BUILD='1798686757';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
