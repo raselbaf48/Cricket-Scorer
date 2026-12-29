@@ -1215,6 +1215,8 @@ function vScore(){
     const need=target-i.score,ballsLeft=m.format==='Test'?0:m.overs*6-i.balls;
     chase=m.format==='Test'?`Need ${need} runs to win`:`Need ${need} off ${ballsLeft} balls • RRR ${ballsLeft?(need/(ballsLeft/6)).toFixed(2):'—'}`;
   }
+  // allOutScore
+  if(i.wickets>=(m.pp||11)-1)i.done=true;
   const bat=i.batters[i.striker],non=i.batters[i.nonStriker],bowl=i.bowlers[i.bowler];
   const innName=['1st','2nd','3rd','4th'][m.innings.length-1];
   let html=matchHead(m,`<button class="ic" onclick="boardTab='sb';view='board';render()" title="Scoreboard">▦</button><button class="ic" onclick="matchMenu()">⋮</button>`);
@@ -1350,10 +1352,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798687105 -->
+<!-- build 1798687500 -->
 <script>
 (function(){
-  var BUILD='1798687105';
+  var BUILD='1798687500';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
