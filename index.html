@@ -1067,7 +1067,7 @@ render();
       +'<p style="color:#555;margin:0 0 18px">Cricket Scorer '+(v.versionName||'')+' is ready. Update now?</p>'
       +'<button id="updNow" style="display:block;width:100%;padding:14px;border:0;border-radius:10px;background:#3d7a33;color:#fff;font-size:16px;font-weight:700;cursor:pointer">Update Now</button>'
       +'</div>';
-    const wrap=input.parentElement;wrap.style.position='relative';wrap.appendChild(d);
+    document.body.appendChild(d);
     document.getElementById('updNow').onclick=function(){
       if(window.CricketScorerDownloader&&window.CricketScorerDownloader.downloadAndInstall)
         window.CricketScorerDownloader.downloadAndInstall(v.apkUrl||'/CricketScorer.apk');
@@ -1083,14 +1083,14 @@ render();
     }).catch(()=>{});
   }
   check();
-  setInterval(check,60000);
+  setInterval(check,15000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798672114 -->
+<!-- build 1798672818 -->
 <script>
 (function(){
-  var BUILD='1798672114';
+  var BUILD='1798672818';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
@@ -1101,7 +1101,7 @@ render();
           +'<div style="font-size:19px;font-weight:600;margin-bottom:8px">New version available</div>'
           +'<div style="color:#555;margin-bottom:18px">Cricket Scorer update is ready. Update now?</div>'
           +'<button id="webUpdNow" style="display:block;width:100%;padding:14px;border:0;border-radius:8px;background:#3d7a33;color:#fff;font-size:16px;font-weight:600;cursor:pointer">Update Now</button></div>';
-        const wrap=input.parentElement;wrap.style.position='relative';wrap.appendChild(d);
+        document.body.appendChild(d);
         document.getElementById('webUpdNow').onclick=function(){location.replace(location.pathname+'?v='+m[1])};
       }
     }).catch(()=>{});
