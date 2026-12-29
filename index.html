@@ -1019,10 +1019,10 @@ render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798668690 -->
+<!-- build 1798668818 -->
 <script>
 (function(){
-  var BUILD='1798668690';
+  var BUILD='1798668818';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
@@ -1038,6 +1038,17 @@ render();
       }
     }).catch(()=>{});
   }
+  var seen=localStorage.getItem('csBuild');
+  if(seen&&seen!==BUILD){
+    var d0=document.createElement('div');d0.id='webUpd';
+    d0.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px';
+    d0.innerHTML='<div style="background:#fff;border-radius:12px;padding:22px;width:100%;max-width:340px;text-align:center">'
+      +'<div style="font-size:19px;font-weight:600;margin-bottom:8px">New version available</div>'
+      +'<div style="color:#555;margin-bottom:18px">Cricket Scorer update is ready. Update now?</div>'
+      +'<button id="webUpdNow" style="display:block;width:100%;padding:14px;border:0;border-radius:8px;background:#3d7a33;color:#fff;font-size:16px;font-weight:600;cursor:pointer">Update Now</button></div>';
+    document.body.appendChild(d0);
+    document.getElementById('webUpdNow').onclick=function(){localStorage.setItem('csBuild',BUILD);d0.remove()};
+  }else localStorage.setItem('csBuild',BUILD);
   check();setInterval(check,60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 })();
