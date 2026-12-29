@@ -1126,6 +1126,13 @@ function addToTeam(teamName,player){
 }
 function saveEditMatch(resume){
   const m=cur();const val=id=>{const e=document.getElementById(id);return e?parseInt(e.value)||0:0};
+  // boundaryCheck
+  for(let ii=0;ii<m.innings.length;ii++){
+    for(let bi=0;bi<m.innings[ii].batters.length;bi++){
+      const r=val('em-br-'+ii+'-'+bi),f4=val('em-b4-'+ii+'-'+bi),f6=val('em-b6-'+ii+'-'+bi);
+      if(f4*4+f6*6>r){alert(m.innings[ii].batters[bi].name+': boundary run ('+(f4*4+f6*6)+') total run ('+r+') er beshi hote parbe na');return}
+    }
+  }
   const txt=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
   m.innings.forEach((x,ii)=>{
     x.score=val('em-score-'+ii);x.wickets=val('em-wk-'+ii);x.balls=val('em-balls-'+ii);
@@ -1313,10 +1320,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798685048 -->
+<!-- build 1798685154 -->
 <script>
 (function(){
-  var BUILD='1798685048';
+  var BUILD='1798685154';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
