@@ -151,6 +151,35 @@ let extraSel=null, boardTab='sb', pendingMatch=null, wkKind='Bowled', wkCrossed=
 let SET=JSON.parse(localStorage.getItem('cricketScorer.set')||'{"pp":11,"nb":true,"nbRe":true,"nbRun":1,"wd":true,"wdRe":true,"wdRun":1}');
 function saveSet(){localStorage.setItem('cricketScorer.set',JSON.stringify(SET))}
 const $=s=>document.querySelector(s);
+
+function suggestNames(id){
+  if(id==='tA'||id==='tB')return DB.teams.map(t=>t.name);
+  const m=cur();if(!m)return[];
+  const i=inn(m);
+  const teamMembers=team=>{const t=DB.teams.find(x=>x.name.toLowerCase()===team.toLowerCase());return t?t.players:[]};
+  if(id==='opS'||id==='opN'||id==='wkNew')return teamMembers(i.battingTeam);
+  if(id==='opB'||id==='newBowler'||id==='wkHelp')return teamMembers(i.bowlingTeam);
+  return[];
+}
+function showSuggest(input){
+  hideSuggest();
+  const q=input.value.trim().toLowerCase();
+  const names=suggestNames(input.id).filter(n=>n&&(!q||n.toLowerCase().includes(q)));
+  if(!names.length)return;
+  const d=document.createElement('div');d.id='suggestBox';
+  d.style.cssText='position:absolute;left:0;right:12%;top:100%;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:200;border-radius:2px;max-height:260px;overflow-y:auto';
+  d.innerHTML=names.map(n=>`<button data-name="${esc(n)}" style="display:block;width:100%;text-align:left;background:none;border:0;font-size:16px;padding:18px 16px;cursor:pointer">${esc(n)}</button>`).join('');
+  const wrap=input.parentElement;wrap.style.position='relative';wrap.appendChild(d);
+  d.querySelectorAll('button').forEach(b=>b.addEventListener('mousedown',e=>{
+    e.preventDefault();input.value=b.dataset.name;
+    input.dispatchEvent(new Event('input',{bubbles:true}));hideSuggest();
+  }));
+}
+function hideSuggest(){const d=document.getElementById('suggestBox');if(d)d.remove()}
+document.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('uinput'))showSuggest(e.target)});
+document.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.contains('uinput'))showSuggest(e.target)});
+document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('uinput'))showSuggest(e.target)});
+document.addEventListener('focusout',()=>setTimeout(hideSuggest,200));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function save(){localStorage.setItem(KEY,JSON.stringify(DB))}
 (function cleanPresets(){let changed=false;DB.teams.forEach(t=>{const b=t.players.length;t.players=t.players.filter(p=>!/Player \d+$/.test(p));if(t.players.length!==b)changed=true});if(changed)save()})();
@@ -1022,10 +1051,10 @@ render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798670290 -->
+<!-- build 1798670435 -->
 <script>
 (function(){
-  var BUILD='1798670290';
+  var BUILD='1798670435';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
