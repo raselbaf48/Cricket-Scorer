@@ -215,10 +215,11 @@ function suggestNames(id){
   if(id==='opB'||id==='newBowler'||id==='wkHelp')return teamMembers(i.bowlingTeam);
   return[];
 }
-function showSuggest(input){
+function showSuggest(input,forceNames){
+  // emSuggestNames
   hideSuggest();
   const q=input.value.trim().toLowerCase();
-  const names=suggestNames(input.id).filter(n=>n&&(!q||n.toLowerCase().includes(q)));
+  const names=(forceNames||suggestNames(input.id)).filter(n=>n&&(!q||n.toLowerCase().includes(q)));
   if(!names.length)return;
   const d=document.createElement('div');d.id='suggestBox';
   d.style.cssText='position:absolute;left:0;right:12%;top:100%;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:200;border-radius:2px;max-height:260px;overflow-y:auto';
@@ -1309,10 +1310,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798684226 -->
+<!-- build 1798684315 -->
 <script>
 (function(){
-  var BUILD='1798684226';
+  var BUILD='1798684315';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
