@@ -216,11 +216,6 @@ function vAdv(){
     <div class="setrow"><span>Re-ball</span><button class="toggle ${SET.wdRe?'on':''}" onclick="tog('wdRe')"></button></div>
     <div class="setrow"><span>Wide ball run</span><input class="num" type="number" min="0" max="6" value="${SET.wdRun}" onchange="SET.wdRun=Math.max(0,parseInt(this.value)||0);saveSet()"></div>
   </div>`:''}
-  <div class="sec">Team players (optional, one per line)</div>
-  <div class="card">
-    <label>Host Team players</label><textarea rows="3" placeholder="Player names…" oninput="window._pA=this.value">${esc(window._pA||'')}</textarea>
-    <label>Visitor Team players</label><textarea rows="3" placeholder="Player names…" oninput="window._pB=this.value">${esc(window._pB||'')}</textarea>
-  </div>
   <button class="btn" onclick="saveSet();go('new')" style="padding:17px;font-size:17px;font-weight:500;border-radius:8px">Save settings</button>`;
 }
 function vSettings(){
@@ -265,8 +260,7 @@ function vTeams(){
     <button class="iconbtn" onclick="editTeam(${i})">✏️</button>
     <button class="iconbtn" onclick="delTeam(${i})">🗑️</button></div>`;
   }).join(''):'<div class="empty">No saved teams yet.<br>+ button দিয়ে team add করো।</div>')
-  +`<button class="fab" onclick="addTeamForm()">+</button>
-  <button class="btn alt" onclick="go('stats')">Player Stats</button>`;
+  +`<button class="fab" onclick="addTeamForm()">+</button>`;
 }
 function addTeamForm(editIdx){
   const t=editIdx!=null?DB.teams[editIdx]:{name:'',players:[]};
@@ -616,7 +610,7 @@ function vScore(){
   }
   const bat=i.batters[i.striker],non=i.batters[i.nonStriker],bowl=i.bowlers[i.bowler];
   const innName=['1st','2nd','3rd','4th'][m.innings.length-1];
-  let html=matchHead(m,`<button class="ic" onclick="boardTab='sb';view='board';render()" title="Scoreboard">▦</button>`);
+  let html=matchHead(m,`<button class="ic" onclick="boardTab='sb';view='board';render()" title="Scoreboard">▦</button><button class="ic" onclick="matchMenu()">⋮</button>`);
   html+=`<div class="card"><div style="display:flex;justify-content:space-between">
     <div>${esc(i.battingTeam)}, ${innName} inning</div><div>CRR</div></div>
     <div style="display:flex;justify-content:space-between;align-items:flex-end">
@@ -632,7 +626,7 @@ function vScore(){
     <tr><td class="strike">${esc(bat.name)}*</td><td class="r">${bat.runs}</td><td class="r">${bat.balls}</td><td class="r">${bat.fours}</td><td class="r">${bat.sixes}</td><td class="r">${sr(bat.runs,bat.balls)}</td></tr>
     <tr><td class="strike">${esc(non.name)}</td><td class="r">${non.runs}</td><td class="r">${non.balls}</td><td class="r">${non.fours}</td><td class="r">${non.sixes}</td><td class="r">${sr(non.runs,non.balls)}</td></tr>
     <tr><th>Bowler</th><th class="r">O</th><th class="r">M</th><th class="r">R</th><th class="r">W</th><th class="r">ER</th></tr>
-    <tr><td class="strike">${bowl?esc(bowl.name):'—'}</td><td class="r">${bowl?oversFmt(bowl.balls):'0.0'}</td><td class="r">${bowl?(bowl.maidens||0):0}</td><td class="r">${bowl?bowl.runs:0}</td><td class="r">${bowl?bowl.wickets:0}</td><td class="r">${bowl?econ(bowl.runs,bowl.balls):'0.00'}</td></tr>
+    <tr><td class="strike" onclick="pickBowler()" style="cursor:pointer">${bowl?esc(bowl.name):'—'}</td><td class="r">${bowl?oversFmt(bowl.balls):'0.0'}</td><td class="r">${bowl?(bowl.maidens||0):0}</td><td class="r">${bowl?bowl.runs:0}</td><td class="r">${bowl?bowl.wickets:0}</td><td class="r">${bowl?econ(bowl.runs,bowl.balls):'0.00'}</td></tr>
     </table></div>
     <div class="card"><div>This over: <span class="thisover" style="display:inline-flex;vertical-align:middle">${i.thisOver.map(b=>`<span class="ball ${b==='W'?'w':(b==='4'||b==='6')?'f':''}">${esc(b)}</span>`).join('')}</span></div></div>
     <div class="card"><div class="chkrow">
@@ -650,8 +644,6 @@ function vScore(){
         <button class="gbtn" onclick="undo()">Undo</button>
         <button class="gbtn" onclick="partnershipsModal()">Partnerships</button>
         <button class="gbtn" onclick="extrasModal()">Extras</button>
-        <button class="gbtn" onclick="pickBowler()">Bowler</button>
-        <button class="gbtn" onclick="endInningsEarly()">End Innings</button>
       </div>
       <div class="right card" style="margin:0"><div class="circ">
         ${[0,1,2,3,4,5,6].map(r=>`<button onclick="tapRun(${r})">${r}</button>`).join('')}
@@ -666,8 +658,14 @@ function vScore(){
   }else{
     html+=`<button class="btn alt" onclick="undo()">↩ Undo last ball</button>`;
   }
-  html+=`<button class="btn danger small" onclick="deleteMatch()">Delete Match</button>`;
   $('#app').innerHTML=html;
+}
+function matchMenu(){
+  modal(`<h3>Match</h3>
+  <button class="opt" onclick="closeModal();pickBowler()">Change Bowler</button>
+  <button class="opt" onclick="closeModal();endInningsEarly()">End Innings</button>
+  <button class="opt" onclick="closeModal();deleteMatch()">Delete Match</button>
+  <button class="btn alt" onclick="closeModal()">Cancel</button>`);
 }
 function endInningsEarly(){
   const m=cur(),i=inn(m);
