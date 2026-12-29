@@ -122,7 +122,7 @@ nav button.on{color:#3d7a33}
 .sbhead{background:#c9dcc9}
 .sbhead th{color:#37474f;text-transform:none;font-size:15px;font-weight:500;padding:13px 8px}
 .sb td{padding:12px 8px;font-size:16px}.sb th{text-transform:none;font-size:15px;font-weight:500;color:#616161}
-.fullbleed{margin:0 -12px}
+.fullbleed{margin:0}
 .validtip{background:#37474f;color:#fff;display:inline-block;padding:7px 14px;border-radius:6px;font-size:14px;margin-top:8px}
 
 .sec{font-size:17px}
@@ -973,7 +973,7 @@ function inningsCard(m,i,title){
   const crr=i.balls?(i.score/(i.balls/6)).toFixed(2):'0.00';
   return `<div class="fullbleed">
   <div class="teambar" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'">
-    <span>${esc(i.battingTeam)}</span><span>${i.score}-${i.wickets} (${oversFmt(i.balls)}) ⌃</span></div>
+    <span>${esc(i.battingTeam)}</span><span>${i.score}-${i.wickets} (${oversFmt(i.balls)})&nbsp;&nbsp;⌃</span></div>
   <div>
   <table class="sb"><tr class="sbhead"><th>Batsman</th><th class="r">R</th><th class="r">B</th><th class="r">4s</th><th class="r">6s</th><th class="r">SR</th></tr>
   ${i.batters.filter(b=>b.batted).map(b=>`<tr><td>${esc(b.name)}<div class="muted">${b.out?esc(b.how):(b.how||'not out')}</div></td>
@@ -1302,10 +1302,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798683431 -->
+<!-- build 1798683598 -->
 <script>
 (function(){
-  var BUILD='1798683431';
+  var BUILD='1798683598';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
