@@ -271,7 +271,9 @@ function vSettings(){
   $('#app').innerHTML=`<div class="backbar"><button onclick="go('new')">←</button>Settings</div>
   <div class="sec">Install App</div>
   <div class="card">
+    <div id="verLine" style="color:#616161;margin-bottom:10px"></div>
     <button class="btn" onclick="installApp('android')">📱 Install Android App</button>
+    <script>fetch('/app-version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{var cur=window.CricketScorerDownloader&&window.CricketScorerDownloader.getVersionCode?window.CricketScorerDownloader.getVersionCode():0;var el=document.getElementById('verLine');if(el)el.textContent='Latest version: '+v.versionName+(cur&&v.versionCode>cur?' — update available!':'')}).catch(()=>{})</script>
     <button class="btn alt" onclick="installApp('pc')">💻 Install PC App</button>
     <p class="muted">Install tap করলে download শুরু হবে, download শেষ হলে file-এ tap করে install করো।</p>
   </div>
@@ -986,10 +988,10 @@ render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798565072 -->
+<!-- build 1798565735 -->
 <script>
 (function(){
-  var BUILD='1798565072';
+  var BUILD='1798565735';
   fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
     var m=t.match(/<!-- build (\d+) -->/);
     if(m&&m[1]!==BUILD&&!location.search.includes('v='+m[1]))
