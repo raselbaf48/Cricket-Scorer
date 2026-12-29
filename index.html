@@ -221,9 +221,8 @@ function vNew(){
   $('#app').innerHTML=`
   <div class="sec">Teams</div>
   <div class="card">
-    <input id="tA" class="uinput" list="teamList" placeholder="Host Team" value="${esc(host)}" oninput="window._host=this.value;document.getElementById('tossA').textContent=this.value||'Host Team'">
-    <input id="tB" class="uinput" list="teamList" placeholder="Visitor Team" value="${esc(vis)}" oninput="window._vis=this.value;document.getElementById('tossB').textContent=this.value||'Visitor Team'">
-    <datalist id="teamList">${teamOpts}</datalist>
+    <input id="tA" class="uinput" placeholder="Host Team" value="${esc(host)}" oninput="window._host=this.value;document.getElementById('tossA').textContent=this.value||'Host Team'">
+    <input id="tB" class="uinput" placeholder="Visitor Team" value="${esc(vis)}" oninput="window._vis=this.value;document.getElementById('tossB').textContent=this.value||'Visitor Team'">
   </div>
   <div class="sec">Toss won by?</div>
   <div class="card"><div class="radio-row">
@@ -331,9 +330,10 @@ function createTeamDialog(editIdx){
 }
 function saveTeamName(idx){
   const name=document.getElementById('newTeam').value.trim();if(!name)return;
+  const dup=DB.teams.findIndex(t=>t.name.toLowerCase()===name.toLowerCase());
+  if(dup>=0&&dup!==idx){alert('Same name er team already ase');return}
   if(idx!=null)DB.teams[idx].name=name;
-  else if(!DB.teams.find(t=>t.name.toLowerCase()===name.toLowerCase()))
-    DB.teams.push({id:Date.now().toString(36),name,players:[]});
+  else DB.teams.push({id:Date.now().toString(36),name,players:[]});
   save();closeModal();render();
 }
 function editTeam(i){createTeamDialog(i)}
@@ -522,13 +522,11 @@ function vOpening(){
   const i=inn(m),bowlNames=bowlPlayers(m,i);
   $('#app').innerHTML=`<div class="mhead"><div class="row1"><button class="ic" onclick="view='new';render()">←</button><span class="ttl">Select Opening players</span></div></div>
   <div class="sec">Striker</div>
-  <div class="card"><input id="opS" class="uinput" list="batList" placeholder="Player name" value="${esc(i.batters[0].name)}"></div>
+  <div class="card"><input id="opS" class="uinput" placeholder="Player name" value="${esc(i.batters[0].name)}"></div>
   <div class="sec">Non-striker</div>
-  <div class="card"><input id="opN" class="uinput" list="batList" placeholder="Player name" value="${esc(i.batters[1].name)}"></div>
-  <datalist id="batList">${i.batters.map(b=>`<option value="${esc(b.name)}">`).join('')}</datalist>
+  <div class="card"><input id="opN" class="uinput" placeholder="Player name" value="${esc(i.batters[1].name)}"></div>
   <div class="sec">Opening bowler</div>
-  <div class="card"><input id="opB" class="uinput" list="bowlList" placeholder="Player name" value="${esc(bowlNames[0]||'')}"></div>
-  <datalist id="bowlList">${bowlNames.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+  <div class="card"><input id="opB" class="uinput" placeholder="Player name" value="${esc(bowlNames[0]||'')}"></div>
   <button class="btn" onclick="confirmOpening()" style="padding:17px;font-size:17px;font-weight:500;border-radius:8px;margin-top:26px">Start match</button>`;
 }
 function confirmOpening(){
@@ -643,8 +641,7 @@ function vChooseBowler(){
   const m=cur(),i=inn(m),names=bowlPlayers(m,i);
   $('#app').innerHTML=`<div class="mhead"><div class="row1"><button class="ic" onclick="view='score';render()">←</button><span class="ttl">Choose bowler</span></div></div>
   <div class="sec">Select a new bowler</div>
-  <input id="newBowler" class="uinput" list="bowlList2" placeholder="Name" style="margin-top:22px">
-  <datalist id="bowlList2">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+  <input id="newBowler" class="uinput" placeholder="Name" style="margin-top:22px">
   <button class="btn" onclick="doneBowler()" style="padding:17px;font-size:17px;font-weight:500;border-radius:8px;margin-top:34px">Done</button>`;
   setTimeout(()=>document.getElementById('newBowler').focus(),50);
 }
@@ -673,11 +670,9 @@ function vWicket(){
   </div>
   ${wkKind==='Catch out'?`<button class="chk ${wkCrossed?'on':''}" onclick="wkCrossed=!wkCrossed;render()" style="margin:10px 0"><span class="box">${wkCrossed?'✓':''}</span>Did batsmen crossed?</button>`:''}
   ${needHelp?`<div class="sec">Who helped?</div>
-  <input id="wkHelp" class="uinput" list="helpList" style="margin-bottom:8px">
-  <datalist id="helpList">${bowlPlayers(cur(),inn(cur())).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`:''}
+  <input id="wkHelp" class="uinput" style="margin-bottom:8px">`:''}
   <div class="sec">New batsman</div>
-  <input id="wkNew" class="uinput" list="newBatList" style="border-bottom:2px solid #3d7a33">
-  <datalist id="newBatList">${inn(cur()).batters.filter(b=>!b.batted).map(b=>`<option value="${esc(b.name)}">`).join('')}</datalist>
+  <input id="wkNew" class="uinput" style="border-bottom:2px solid #3d7a33">
   <button class="btn" onclick="doneWicket()" style="padding:17px;font-size:17px;font-weight:500;border-radius:8px;margin-top:34px">Done</button>`;
 }
 function doneWicket(){
@@ -1024,10 +1019,10 @@ render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798667824 -->
+<!-- build 1798667985 -->
 <script>
 (function(){
-  var BUILD='1798667824';
+  var BUILD='1798667985';
   fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
     var m=t.match(/<!-- build (\d+) -->/);
     if(m&&m[1]!==BUILD&&!location.search.includes('v='+m[1]))
