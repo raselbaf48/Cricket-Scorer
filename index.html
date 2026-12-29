@@ -218,7 +218,7 @@ if(window.visualViewport){
   const lift=()=>{const kb=window.innerHeight-visualViewport.height-visualViewport.offsetTop;
     const nav=document.querySelector('nav');
     document.documentElement.style.setProperty('--kb',(kb>80?kb:(document.activeElement&&document.activeElement.tagName==='INPUT'?Math.round(window.innerHeight*0.42):0))+'px')};
-  visualViewport.addEventListener('resize',lift);visualViewport.addEventListener('scroll',lift);window.addEventListener('resize',lift);document.addEventListener('focusin',()=>setTimeout(lift,300));document.addEventListener('focusout',()=>setTimeout(lift,300));
+  visualViewport.addEventListener('resize',lift);visualViewport.addEventListener('scroll',lift);window.addEventListener('resize',lift);document.addEventListener('focusin',()=>setTimeout(lift,300));document.addEventListener('focusout',()=>setTimeout(()=>{if(!document.activeElement||document.activeElement.tagName!=='INPUT')document.documentElement.style.setProperty('--kb','0px');lift()},350));
 }
 let backCount=0,backTimer=null;
 history.pushState({app:1},'');
@@ -1132,10 +1132,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798678786 -->
+<!-- build 1798678977 -->
 <script>
 (function(){
-  var BUILD='1798678786';
+  var BUILD='1798678977';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
