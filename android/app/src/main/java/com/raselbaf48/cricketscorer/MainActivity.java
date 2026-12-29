@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.provider.MediaStore;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.view.View;
@@ -22,8 +23,9 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
     private static final int FILE_REQ=1001;
+    private int lastKbCss=-1;
     public class Bridge {
-        @JavascriptInterface public int getVersionCode(){ return 9; }
+        @JavascriptInterface public int getVersionCode(){ return 10; }
         @JavascriptInterface public boolean isNativePlatform(){ return true; }
         @JavascriptInterface public void downloadAndInstall(String url){
             String full = url.startsWith("http") ? url : "https://cricket-scorer-baf.pages.dev" + url;
@@ -66,6 +68,23 @@ public class MainActivity extends Activity {
             int top=insets.getSystemWindowInsetTop();
             int bottom=insets.getSystemWindowInsetBottom();
             v.setPadding(0,top,0,bottom);
+            int imeBottom;
+            if(Build.VERSION.SDK_INT>=30){
+                imeBottom=insets.getInsets(WindowInsets.Type.ime()).bottom
+                    -insets.getInsets(WindowInsets.Type.navigationBars()).bottom;
+            }else{
+                int navId=getResources().getIdentifier("navigation_bar_height","dimen","android");
+                int nav=navId>0?getResources().getDimensionPixelSize(navId):0;
+                imeBottom=bottom-nav;
+            }
+            if(imeBottom<0)imeBottom=0;
+            float density=getResources().getDisplayMetrics().density;
+            int kbCss=Math.round(imeBottom/density);
+            if(kbCss!=lastKbCss){
+                lastKbCss=kbCss;
+                web.evaluateJavascript(
+                    "document.documentElement.style.setProperty('--kb','"+kbCss+"px')",null);
+            }
             return insets;
         });
         setContentView(web);
