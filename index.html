@@ -1102,6 +1102,12 @@ function autoEdit(){
     const w=document.getElementById('em-wk-'+ii);if(w)w.value=outs;
   });
 }
+function addToTeam(teamName,player){
+  if(!teamName||!player)return;
+  let t=DB.teams.find(t=>t.name.toLowerCase()===teamName.toLowerCase());
+  if(!t){t={name:teamName,players:[]};DB.teams.push(t)}
+  if(!t.players.includes(player))t.players.push(player);
+}
 function saveEditMatch(resume){
   const m=cur();const val=id=>{const e=document.getElementById(id);return e?parseInt(e.value)||0:0};
   const txt=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
@@ -1122,6 +1128,10 @@ function saveEditMatch(resume){
       b.runs=val('em-wr-'+ii+'-'+bi);b.wickets=val('em-ww-'+ii+'-'+bi);
     });
     x.extras={b:val('em-xb-'+ii),lb:val('em-xl-'+ii),wd:val('em-xw-'+ii),nb:val('em-xn-'+ii),p:val('em-xp-'+ii)};
+  });
+  // autoBowlerW
+  m.innings.forEach(x=>{
+    x.bowlers.forEach(bw=>{bw.wickets=x.batters.filter(b=>b.out&&b.bowl===bw.name&&!b.how.startsWith('run out')).length});
   });
   // addOutNamesToTeam
   m.innings.forEach(x=>x.batters.forEach(b=>{
@@ -1285,10 +1295,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798682780 -->
+<!-- build 1798683081 -->
 <script>
 (function(){
-  var BUILD='1798682780';
+  var BUILD='1798683081';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
