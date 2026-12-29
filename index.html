@@ -153,6 +153,7 @@ function saveSet(){localStorage.setItem('cricketScorer.set',JSON.stringify(SET))
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function save(){localStorage.setItem(KEY,JSON.stringify(DB))}
+(function cleanPresets(){let changed=false;DB.teams.forEach(t=>{const b=t.players.length;t.players=t.players.filter(p=>!/Player \d+$/.test(p));if(t.players.length!==b)changed=true});if(changed)save()})();
 function cur(){return DB.matches.find(m=>m.id===curId)}
 function inn(m){return m.innings[m.innings.length-1]}
 function oversFmt(b){return Math.floor(b/6)+'.'+(b%6)}
@@ -1023,10 +1024,10 @@ render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798566467 -->
+<!-- build 1798667824 -->
 <script>
 (function(){
-  var BUILD='1798566467';
+  var BUILD='1798667824';
   fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
     var m=t.match(/<!-- build (\d+) -->/);
     if(m&&m[1]!==BUILD&&!location.search.includes('v='+m[1]))
