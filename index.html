@@ -1019,15 +1019,27 @@ render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798668250 -->
+<!-- build 1798668657 -->
 <script>
 (function(){
-  var BUILD='1798668250';
-  fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
-    var m=t.match(/<!-- build (\d+) -->/);
-    if(m&&m[1]!==BUILD&&!location.search.includes('v='+m[1]))
-      location.replace(location.pathname+'?v='+m[1]);
-  }).catch(()=>{});
+  var BUILD='1798668657';
+  function check(){
+    fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
+      var m=t.match(/<!-- build (\d+) -->/);
+      if(m&&m[1]!==BUILD&&!document.getElementById('webUpd')){
+        var d=document.createElement('div');d.id='webUpd';
+        d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px';
+        d.innerHTML='<div style="background:#fff;border-radius:12px;padding:22px;width:100%;max-width:340px;text-align:center">'
+          +'<div style="font-size:19px;font-weight:600;margin-bottom:8px">New version available</div>'
+          +'<div style="color:#555;margin-bottom:18px">Cricket Scorer update is ready. Update now?</div>'
+          +'<button id="webUpdNow" style="display:block;width:100%;padding:14px;border:0;border-radius:8px;background:#3d7a33;color:#fff;font-size:16px;font-weight:600;cursor:pointer">Update Now</button></div>';
+        document.body.appendChild(d);
+        document.getElementById('webUpdNow').onclick=function(){location.replace(location.pathname+'?v='+m[1])};
+      }
+    }).catch(()=>{});
+  }
+  check();setInterval(check,60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 })();
 </script>
 </body></html>
