@@ -180,6 +180,24 @@ document.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classLis
 document.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.contains('uinput'))showSuggest(e.target)});
 document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('uinput'))showSuggest(e.target)});
 document.addEventListener('focusout',()=>setTimeout(hideSuggest,200));
+let backCount=0,backTimer=null;
+history.pushState({app:1},'');
+window.addEventListener('popstate',()=>{
+  history.pushState({app:1},'');
+  if(view!=='new'){view='new';render();return}
+  backCount++;
+  if(backCount===1){
+    const t=document.createElement('div');t.id='backToast';
+    t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#212121;color:#fff;padding:12px 20px;border-radius:24px;z-index:300;font-size:15px';
+    t.textContent='Press back again to exit';document.body.appendChild(t);
+    setTimeout(()=>t.remove(),2000);
+    clearTimeout(backTimer);backTimer=setTimeout(()=>backCount=0,2000);
+  }else{
+    backCount=0;
+    confirmPopup('Exit Cricket Scorer?',()=>{history.go(-2);setTimeout(()=>window.close(),100)});
+    const btn=document.querySelector('#sheet button:last-child');if(btn)btn.textContent='EXIT';
+  }
+});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function save(){localStorage.setItem(KEY,JSON.stringify(DB))}
 (function cleanPresets(){let changed=false;DB.teams.forEach(t=>{const b=t.players.length;t.players=t.players.filter(p=>!/Player \d+$/.test(p));if(t.players.length!==b)changed=true});if(changed)save()})();
@@ -761,6 +779,7 @@ function setBowler(idx){
 function snapshot(i){i.history.push(JSON.stringify({...i,history:undefined}));if(i.history.length>300)i.history.shift()}
 function undo(){
   const m=cur(),i=inn(m);if(!i.history.length)return;
+  if(!window._undoOk){confirmPopup('Undo last ball?',()=>{window._undoOk=true;undo();window._undoOk=false});return}
   const h=i.history;Object.assign(i,JSON.parse(h.pop()));i.history=h;
   if(m.status==='done'){m.status='live';m.result='';m.winner=''}
   save();render();
@@ -1051,10 +1070,10 @@ render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798670572 -->
+<!-- build 1798670718 -->
 <script>
 (function(){
-  var BUILD='1798670572';
+  var BUILD='1798670718';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
