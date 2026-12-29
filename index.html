@@ -2,7 +2,10 @@
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cricket Scorer</title>
-<meta name="theme-color" content="#146c2e">
+<meta name="theme-color" content="#3d7a33">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#eef3ee;color:#17251a}
@@ -204,6 +207,7 @@ function vSettings(){
 }
 function installApp(kind){
   const url=kind==='android'?'/CricketScorer.apk':'/CricketScorer-Setup.exe';
+  if(kind==='android'&&window.CricketScorerDownloader){window.CricketScorerDownloader.downloadAndInstall(url);return}
   fetch(url,{method:'HEAD'}).then(r=>{
     if(r.ok){const a=document.createElement('a');a.href=url;a.download='';a.click()}
     else alert('Install file এখনো ready হয়নি — শীঘ্রই আসছে।');
@@ -483,4 +487,16 @@ function vStats(){
     :'<div class="empty">No stats yet.</div>'}</div>`;
 }
 render();
-</script></body></html>
+</script><script>
+// In-app update check (native shell): popup only when a newer APK is published.
+(function(){
+  if(!window.CricketScorerDownloader)return;
+  fetch("/app-version.json?t="+Date.now()).then(r=>r.json()).then(v=>{
+    const cur=window.CricketScorerDownloader.getVersionCode?window.CricketScorerDownloader.getVersionCode():1;
+    if(v.versionCode>cur&&confirm("New version available ("+(v.versionName||v.versionCode)+"). Update now?")){
+      window.CricketScorerDownloader.downloadAndInstall(v.apkUrl||"/CricketScorer.apk");
+    }
+  }).catch(()=>{});
+})();
+</script>
+</body></html>
