@@ -1030,6 +1030,9 @@ function editMatch(id){curId=id;view='editMatch';render()}
 function vEditMatch(){
   const m=cur();if(!m){view='matches';return render()}
   m.innings.forEach(x=>{
+    // dedupeEdit
+    const seenB={};x.bowlers=x.bowlers.filter(b=>{if(seenB[b.name])return false;seenB[b.name]=1;return true});
+    const seenBat={};x.batters=x.batters.filter(b=>{if(seenBat[b.name])return false;seenBat[b.name]=1;return true});
     x.batters=x.batters.filter(b=>!/Player \d+$/.test(b.name));
     x.bowlers=x.bowlers.filter(b=>!/Player \d+$/.test(b.name));
     const t=DB.teams.find(t=>t.name.toLowerCase()===x.battingTeam.toLowerCase());
@@ -1310,10 +1313,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798684681 -->
+<!-- build 1798685048 -->
 <script>
 (function(){
-  var BUILD='1798684681';
+  var BUILD='1798685048';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
