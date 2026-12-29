@@ -240,15 +240,19 @@ function vNew(){
   </div></div>
   <div class="sec">${fmt==='Test'?'Overs per day':'Overs per innings'}</div>
   <div class="card"><input id="ov" class="uinput" type="number" min="1" max="200" value="${ov}" oninput="window._ov=this.value;if(fmt==='Test'){window._sess=Math.round(this.value/3)||'';const s=document.getElementById('sess');if(s)s.value=window._sess}"></div>
-  ${fmt==='Test'?`<div class="sec">Overs per session</div>
-  <div class="card"><input id="sess" class="uinput" type="number" min="1" max="100" value="${window._sess||30}" oninput="window._sess=this.value"></div>`:''}
+  ${fmt==='Test'?`<div class="sec">No of Days</div>
+  <div class="card"><input id="days" class="uinput" type="number" min="1" max="10" value="${window._days||5}" oninput="window._days=this.value"></div>
+  <div class="sec">Overs per session</div>
+  <div class="card"><input id="sess" class="uinput" type="number" min="1" max="100" value="${window._sess||30}" oninput="window._sess=this.value"></div>
+  <div class="sec">No of Innings</div>
+  <div class="card"><input id="noInn" class="uinput" type="number" min="1" max="4" value="${window._noInn||4}" oninput="window._noInn=this.value"></div>`:''}
   <div class="startrow">
     <button class="adv" onclick="go('adv')">Advanced settings</button>
     <button class="btn" onclick="startMatch()">Start match</button>
   </div>`;
 }
 
-function setFmt(f){fmt=f;window._ov={'T10':10,T20:20,ODI:50,Test:90}[f];if(f==='Test')window._sess=30;vNew()}
+function setFmt(f){fmt=f;window._ov={'T10':10,T20:20,ODI:50,Test:90}[f];if(f==='Test'){window._sess=30;window._days=5;window._noInn=4}vNew()}
 function tog(k){SET[k]=!SET[k];saveSet();vAdv()}
 function vAdv(){
   $('#app').innerHTML=`<div class="backbar"><button onclick="go('new')">←</button>Match Settings</div>
@@ -510,7 +514,7 @@ function startMatch(){
   const batFirst=(optChoice==='bat')?tossTeam:(tossTeam===teamA?teamB:teamA);
   const m={id:Date.now().toString(36),date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit'}),datetime:new Date().toLocaleString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true}).replace(',',' -').toUpperCase(),
     teamA,teamB,overs,pp,playersA,playersB,toss:`${tossTeam} won the toss and chose to ${optChoice}`,
-    innings:[],status:'live',result:'',winner:'',format:fmt,totalInn:fmt==='Test'?4:2,sessOvers:fmt==='Test'?(parseInt(window._sess)||Math.round(overs/3)):null,set:{...SET}};
+    innings:[],status:'live',result:'',winner:'',format:fmt,totalInn:fmt==='Test'?(parseInt(window._noInn)||4):2,days:fmt==='Test'?(parseInt(window._days)||5):null,sessOvers:fmt==='Test'?(parseInt(window._sess)||Math.round(overs/3)):null,set:{...SET}};
   m.innings.push(newInnings(batFirst,batFirst===teamA?teamB:teamA,batFirst===teamA?playersA:playersB));
   m.innings[0].batters[0].batted=m.innings[0].batters[1].batted=true;
   ensureTeam(teamA,playersA);ensureTeam(teamB,playersB);save();
@@ -1019,10 +1023,10 @@ render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798668854 -->
+<!-- build 1798668960 -->
 <script>
 (function(){
-  var BUILD='1798668854';
+  var BUILD='1798668960';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
