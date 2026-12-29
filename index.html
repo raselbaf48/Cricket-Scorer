@@ -1015,32 +1015,43 @@ function vBoard(){
 function editMatch(id){curId=id;view='editMatch';render()}
 function vEditMatch(){
   const m=cur();if(!m){view='matches';return render()}
-  // mergeTeamMembers: team members appear in edit even if not in match
   m.innings.forEach(x=>{
     const t=DB.teams.find(t=>t.name.toLowerCase()===x.battingTeam.toLowerCase());
-    if(t)t.players.forEach(p=>{if(!x.batters.some(b=>b.name===p))x.batters.push({name:p,runs:0,balls:0,fours:0,sixes:0,out:false,how:'',batted:false})});
+    if(t){x.batters.forEach(b=>{const full=t.players.find(p=>p.toLowerCase().endsWith(' '+b.name.toLowerCase()));if(full)b.name=full});
+      t.players.forEach(p=>{if(!x.batters.some(b=>b.name===p))x.batters.push({name:p,runs:0,balls:0,fours:0,sixes:0,out:false,how:'',batted:false})})}
     const bt=DB.teams.find(t=>t.name.toLowerCase()===x.bowlingTeam.toLowerCase());
-    if(bt)bt.players.forEach(p=>{if(!x.bowlers.some(b=>b.name===p))x.bowlers.push({name:p,balls:0,maidens:0,runs:0,wickets:0})});
+    if(bt){x.bowlers.forEach(b=>{const full=bt.players.find(p=>p.toLowerCase().endsWith(' '+b.name.toLowerCase()));if(full)b.name=full});
+      bt.players.forEach(p=>{if(!x.bowlers.some(b=>b.name===p))x.bowlers.push({name:p,balls:0,maidens:0,runs:0,wickets:0})})}
   });
-  const num=(id,v)=>`<input id="${id}" type="number" min="0" value="${v}" oninput="autoEdit()" style="width:64px;padding:8px;border:1px solid #bdbdbd;border-radius:6px;font-size:15px">`;
+  const num=(id,v)=>`<input id="${id}" type="number" min="0" value="${v}" oninput="autoEdit()" style="width:58px;padding:7px 4px;border:1px solid #bdbdbd;border-radius:6px;font-size:15px;text-align:center">`;
   let html=`<div class="backbar"><button onclick="view='matches';render()">←</button>Edit Match</div>`;
   m.innings.forEach((x,ii)=>{
-    html+=`<div class="sec">${['1st','2nd','3rd','4th'][ii]} Innings — ${esc(x.battingTeam)}</div><div class="card">
-    <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><span>Score</span>${num('em-score-'+ii,x.score)}<span>Wickets</span>${num('em-wk-'+ii,x.wickets)}<span>Balls</span>${num('em-balls-'+ii,x.balls)}</div>
-    <div style="font-weight:600;margin:10px 0 6px">Batsmen (Name, R, B, 4s, 6s, Out)</div>`;
+    html+=`<div class="teambar" style="border-radius:8px 8px 0 0"><span>${esc(x.battingTeam)}</span><span id="em-head-${ii}">${x.score}-${x.wickets} (${oversFmt(x.balls)})</span></div>
+    <div class="card" style="border-radius:0 0 8px 8px">
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap"><span>Score</span>${num('em-score-'+ii,x.score)}<span>Wickets</span>${num('em-wk-'+ii,x.wickets)}<span>Balls</span>${num('em-balls-'+ii,x.balls)}</div>
+    <table class="sb"><tr class="sbhead"><th>Batsman</th><th class="r">R</th><th class="r">B</th><th class="r">4s</th><th class="r">6s</th><th>Out</th></tr>`;
     x.batters.forEach((b,bi)=>{
-      html+=`<div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
-      <input id="em-bn-${ii}-${bi}" value="${esc(b.name)}" style="flex:1;min-width:110px;padding:8px;border:1px solid #bdbdbd;border-radius:6px">
-      ${num('em-br-'+ii+'-'+bi,b.runs)}${num('em-bb-'+ii+'-'+bi,b.balls)}${num('em-b4-'+ii+'-'+bi,b.fours)}${num('em-b6-'+ii+'-'+bi,b.sixes)}
-      <input id="em-bh-${ii}-${bi}" value="${esc(b.out?b.how:'')}" placeholder="not out / c X b Y" style="flex:1;min-width:130px;padding:8px;border:1px solid #bdbdbd;border-radius:6px"></div>`;
+      html+=`<tr><td style="font-weight:600">${esc(b.name)}<div class="muted" id="em-howtxt-${ii}-${bi}">${b.out?esc(b.how):'not out'}</div></td>
+      <td class="r">${num('em-br-'+ii+'-'+bi,b.runs)}</td><td class="r">${num('em-bb-'+ii+'-'+bi,b.balls)}</td>
+      <td class="r">${num('em-b4-'+ii+'-'+bi,b.fours)}</td><td class="r">${num('em-b6-'+ii+'-'+bi,b.sixes)}</td>
+      <td><input type="checkbox" id="em-out-${ii}-${bi}" ${b.out?'checked':''} onchange="toggleOut(${ii},${bi})" style="width:22px;height:22px"></td></tr>
+      <tr id="em-outrow-${ii}-${bi}" style="display:${b.out?'table-row':'none'}"><td colspan="6">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <select id="em-kind-${ii}-${bi}" style="padding:9px;border:1px solid #bdbdbd;border-radius:6px">
+          ${['Bowled','Catch out','Run out','Stumping','LBW','Hit wicket'].map(k=>`<option ${b.how&&b.how.toLowerCase().includes(k.split(' ')[0].toLowerCase())?'selected':''}>${k}</option>`).join('')}
+        </select>
+        <input id="em-help-${ii}-${bi}" placeholder="Who helped? / bowler" value="${esc(b.help||'')}" style="flex:1;min-width:140px;padding:9px;border:1px solid #bdbdbd;border-radius:6px">
+        </div></td></tr>`;
     });
-    html+=`<div style="font-weight:600;margin:14px 0 6px">Bowlers (Name, Balls, M, R, W)</div>`;
+    html+=`</table>
+    <table class="sb" style="margin-top:14px"><tr class="sbhead"><th>Bowler</th><th class="r">Balls</th><th class="r">M</th><th class="r">R</th><th class="r">W</th></tr>`;
     x.bowlers.forEach((b,bi)=>{
-      html+=`<div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
-      <input id="em-wn-${ii}-${bi}" value="${esc(b.name)}" style="flex:1;min-width:110px;padding:8px;border:1px solid #bdbdbd;border-radius:6px">
-      ${num('em-wb-'+ii+'-'+bi,b.balls)}${num('em-wm-'+ii+'-'+bi,b.maidens||0)}${num('em-wr-'+ii+'-'+bi,b.runs)}${num('em-ww-'+ii+'-'+bi,b.wickets)}</div>`;
+      html+=`<tr><td style="font-weight:600">${esc(b.name)}</td>
+      <td class="r">${num('em-wb-'+ii+'-'+bi,b.balls)}</td><td class="r">${num('em-wm-'+ii+'-'+bi,b.maidens||0)}</td>
+      <td class="r">${num('em-wr-'+ii+'-'+bi,b.runs)}</td><td class="r">${num('em-ww-'+ii+'-'+bi,b.wickets)}</td></tr>`;
     });
-    html+=`<div style="font-weight:600;margin:14px 0 6px">Extras (B, LB, WD, NB, P)</div>
+    html+=`</table>
+    <div style="font-weight:600;margin:14px 0 6px">Extras (B, LB, WD, NB, P)</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap">${num('em-xb-'+ii,x.extras.b)}${num('em-xl-'+ii,x.extras.lb)}${num('em-xw-'+ii,x.extras.wd)}${num('em-xn-'+ii,x.extras.nb)}${num('em-xp-'+ii,x.extras.p||0)}</div>
     </div>`;
   });
@@ -1048,13 +1059,19 @@ function vEditMatch(){
   <button class="btn" onclick="saveEditMatch(true)" style="padding:16px;border-radius:8px">Save &amp; Resume</button>`;
   $('#app').innerHTML=html;
 }
+function toggleOut(ii,bi){
+  const on=document.getElementById('em-out-'+ii+'-'+bi).checked;
+  document.getElementById('em-outrow-'+ii+'-'+bi).style.display=on?'table-row':'none';
+  document.getElementById('em-howtxt-'+ii+'-'+bi).textContent=on?'out':'not out';
+  autoEdit();
+}
 function autoEdit(){
   const m=cur();if(!m)return;
   const val=id=>{const e=document.getElementById(id);return e?parseInt(e.value)||0:0};
   m.innings.forEach((x,ii)=>{
     let runs=0,outs=0;
     x.batters.forEach((b,bi)=>{runs+=val('em-br-'+ii+'-'+bi);
-      const how=document.getElementById('em-bh-'+ii+'-'+bi);if(how&&how.value.trim())outs++});
+      const oc=document.getElementById('em-out-'+ii+'-'+bi);if(oc&&oc.checked)outs++});
     const ex=val('em-xb-'+ii)+val('em-xl-'+ii)+val('em-xw-'+ii)+val('em-xn-'+ii)+val('em-xp-'+ii);
     const s=document.getElementById('em-score-'+ii);if(s)s.value=runs+ex;
     const w=document.getElementById('em-wk-'+ii);if(w)w.value=outs;
@@ -1066,12 +1083,17 @@ function saveEditMatch(resume){
   m.innings.forEach((x,ii)=>{
     x.score=val('em-score-'+ii);x.wickets=val('em-wk-'+ii);x.balls=val('em-balls-'+ii);
     x.batters.forEach((b,bi)=>{
-      b.name=txt('em-bn-'+ii+'-'+bi)||b.name;b.runs=val('em-br-'+ii+'-'+bi);b.balls=val('em-bb-'+ii+'-'+bi);
+      b.runs=val('em-br-'+ii+'-'+bi);b.balls=val('em-bb-'+ii+'-'+bi);
       b.fours=val('em-b4-'+ii+'-'+bi);b.sixes=val('em-b6-'+ii+'-'+bi);
-      const how=txt('em-bh-'+ii+'-'+bi);b.out=!!how;b.how=how;b.batted=b.batted||b.balls>0||b.out;
+      const outEl=document.getElementById('em-out-'+ii+'-'+bi);
+      b.out=outEl?outEl.checked:false;
+      if(b.out){const kind=txt('em-kind-'+ii+'-'+bi),help=txt('em-help-'+ii+'-'+bi);b.help=help;
+        b.how=kind==='Catch out'&&help?'c '+help:kind==='Stumping'&&help?'st '+help:kind==='Run out'&&help?'run out ('+help+')':kind.toLowerCase();}
+      else b.how='';
+      b.batted=b.batted||b.balls>0||b.out;
     });
     x.bowlers.forEach((b,bi)=>{
-      b.name=txt('em-wn-'+ii+'-'+bi)||b.name;b.balls=val('em-wb-'+ii+'-'+bi);b.maidens=val('em-wm-'+ii+'-'+bi);
+      b.balls=val('em-wb-'+ii+'-'+bi);b.maidens=val('em-wm-'+ii+'-'+bi);
       b.runs=val('em-wr-'+ii+'-'+bi);b.wickets=val('em-ww-'+ii+'-'+bi);
     });
     x.extras={b:val('em-xb-'+ii),lb:val('em-xl-'+ii),wd:val('em-xw-'+ii),nb:val('em-xn-'+ii),p:val('em-xp-'+ii)};
@@ -1220,10 +1242,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798680604 -->
+<!-- build 1798681058 -->
 <script>
 (function(){
-  var BUILD='1798680604';
+  var BUILD='1798681058';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
