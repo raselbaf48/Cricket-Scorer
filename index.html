@@ -130,6 +130,10 @@ nav button.on{color:#3d7a33}
 .radio .dot{width:25px;height:25px}
 header h1{font-size:24px}
 nav button .ic{line-height:1}
+
+body.native header{padding-top:calc(16px + 30px)}
+body.native .mhead{padding-top:calc(18px + 30px)}
+body.native .backbar{padding-top:calc(16px + 30px)}
 </style></head><body>
 <header><h1><b>Cricket</b> <span style="font-weight:300">scorer</span></h1><div class="hicons"><span onclick="go('matches')" style="cursor:pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5S10.5 3.17 10.5 4v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg></span><span onclick="go('settings')" style="cursor:pointer"><svg width="25" height="25" viewBox="0 0 24 24" fill="#fff"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></span></div></header>
 <main id="app"></main>
@@ -175,7 +179,7 @@ function vMatches(){
 function openMatch(id){curId=id;view='score';render()}
 
 function vNew(){
-  const host=window._host||'',vis=window._vis||'',ov=window._ov||({'T-10':10,T20:20,ODI:50,Test:90}[fmt]);
+  const host=window._host||'',vis=window._vis||'',ov=window._ov||({'T10':10,T20:20,ODI:50,Test:90}[fmt]);
   const teamOpts=DB.teams.map(t=>`<option value="${esc(t.name)}">`).join('');
   $('#app').innerHTML=`
   <div class="sec">Teams</div>
@@ -196,7 +200,7 @@ function vNew(){
   </div></div>
   <div class="sec">Format</div>
   <div class="card"><div class="fmtrow">
-    ${['T-10','T20','ODI','Test'].map(f=>`<button class="${fmt===f?'on':''}" onclick="setFmt('${f}')">${f}</button>`).join('')}
+    ${['T10','T20','ODI','Test'].map(f=>`<button class="${fmt===f?'on':''}" onclick="setFmt('${f}')">${f}</button>`).join('')}
   </div></div>
   <div class="sec">${fmt==='Test'?'Overs per day':'Overs per innings'}</div>
   <div class="card"><input id="ov" class="uinput" type="number" min="1" max="200" value="${ov}" oninput="window._ov=this.value;if(fmt==='Test'){window._sess=Math.round(this.value/3)||'';const s=document.getElementById('sess');if(s)s.value=window._sess}"></div>
@@ -208,7 +212,7 @@ function vNew(){
   </div>`;
 }
 
-function setFmt(f){fmt=f;window._ov={'T-10':10,T20:20,ODI:50,Test:90}[f];if(f==='Test')window._sess=30;vNew()}
+function setFmt(f){fmt=f;window._ov={'T10':10,T20:20,ODI:50,Test:90}[f];if(f==='Test')window._sess=30;vNew()}
 function tog(k){SET[k]=!SET[k];saveSet();vAdv()}
 function vAdv(){
   $('#app').innerHTML=`<div class="backbar"><button onclick="go('new')">←</button>Match Settings</div>
@@ -304,6 +308,13 @@ function newInnings(batTeam,bowlTeam,players){
     batters:players.map(name=>({name,runs:0,balls:0,fours:0,sixes:0,out:false,how:'',batted:false})),
     bowlers:[],striker:0,nonStriker:1,bowler:-1,nextBatter:2,fow:[],thisOver:[],history:[],done:false,partnerships:[],overHistory:[],overRuns:0};
 }
+
+function ensureTeam(name,players){
+  let t=DB.teams.find(x=>x.name.toLowerCase()===name.toLowerCase());
+  if(!t){t={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,players:[]};DB.teams.push(t)}
+  (players||[]).forEach(p=>{if(p&&!t.players.includes(p))t.players.push(p)});
+  return t;
+}
 function startMatch(){
   const teamA=($('#tA')?.value||window._host||'').trim(), teamB=($('#tB')?.value||window._vis||'').trim();
   if(!teamA||!teamB){
@@ -312,7 +323,7 @@ function startMatch(){
     el.insertAdjacentHTML('afterend','<div class="validtip">Team name is required</div>');
     el.focus();return;
   }
-  const overs=Math.max(1,parseInt($('#ov')?.value||window._ov)||({'T-10':10,T20:20,ODI:50,Test:90}[fmt])), pp=Math.max(2,SET.pp||11);
+  const overs=Math.max(1,parseInt($('#ov')?.value||window._ov)||({'T10':10,T20:20,ODI:50,Test:90}[fmt])), pp=Math.max(2,SET.pp||11);
   const savedA=DB.teams.find(t=>t.name.toLowerCase()===teamA.toLowerCase());
   const savedB=DB.teams.find(t=>t.name.toLowerCase()===teamB.toLowerCase());
   const playersA=playerList($('#pA')?.value||window._pA||(savedA?savedA.players.join('\n'):''),teamA,pp);
@@ -324,6 +335,7 @@ function startMatch(){
     innings:[],status:'live',result:'',winner:'',format:fmt,totalInn:fmt==='Test'?4:2,sessOvers:fmt==='Test'?(parseInt(window._sess)||Math.round(overs/3)):null,set:{...SET}};
   m.innings.push(newInnings(batFirst,batFirst===teamA?teamB:teamA,batFirst===teamA?playersA:playersB));
   m.innings[0].batters[0].batted=m.innings[0].batters[1].batted=true;
+  ensureTeam(teamA,playersA);ensureTeam(teamB,playersB);save();
   pendingMatch=m;view='opening';render();
 }
 
@@ -346,6 +358,8 @@ function confirmOpening(){
   const s=$('#opS').value.trim(),n=$('#opN').value.trim(),b=$('#opB').value.trim();
   if(s)i.batters[0].name=s;
   if(n)i.batters[1].name=n;
+  ensureTeam(i.battingTeam,[s,n].filter(Boolean));
+  if(b)ensureTeam(i.bowlingTeam,[b]);
   if(pendingMatch){DB.matches.push(m);curId=m.id;pendingMatch=null}
   save();view='score';
   const names=bowlPlayers(m,i);let idx=names.indexOf(b);
@@ -792,6 +806,7 @@ function vStats(){
     bowls.map(s=>`<tr><td>${esc(s.name)}</td><td class="r">${oversFmt(s.balls)}</td><td class="r">${s.runs}</td><td class="r"><b>${s.wickets}</b></td><td class="r">${econ(s.runs,s.balls)}</td></tr>`).join('')+'</table>'
     :'<div class="empty">No stats yet.</div>'}</div>`;
 }
+if(window.CricketScorerDownloader)document.body.classList.add('native');
 render();
 </script><script>
 // In-app update check (native shell): popup like other apps.
