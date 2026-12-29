@@ -273,14 +273,21 @@ function vSettings(){
   <div class="card">
     <div id="verLine" style="color:#616161;margin-bottom:10px"></div>
     <button class="btn" onclick="installApp('android')">📱 Install Android App</button>
-    <script>fetch('/app-version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{var cur=window.CricketScorerDownloader&&window.CricketScorerDownloader.getVersionCode?window.CricketScorerDownloader.getVersionCode():0;var el=document.getElementById('verLine');if(el)el.textContent='Latest version: '+v.versionName+(cur&&v.versionCode>cur?' — update available!':'')}).catch(()=>{})</script>
     <button class="btn alt" onclick="installApp('pc')">💻 Install PC App</button>
     <p class="muted">Install tap করলে download শুরু হবে, download শেষ হলে file-এ tap করে install করো।</p>
   </div>
   <div class="sec">Match Settings</div>
   <div class="card"><button class="btn alt" onclick="go('adv')">Players, No Ball, Wide Ball settings</button></div>
   <div class="sec">About</div>
-  <div class="card"><p class="muted" style="margin:0">Cricket Scorer v1.0 — data phone-এই save থাকে।<br><a href="/privacy.html">Privacy Policy</a> • <a href="/delete-account.html">Delete Data</a></p></div>`;
+  <div class="card"><p class="muted" style="margin:0">Cricket Scorer — data phone-এই save থাকে।<br><a href="/privacy.html">Privacy Policy</a> • <a href="/delete-account.html">Delete Data</a></p></div>`;
+  fillVerLine();
+}
+function fillVerLine(){
+  fetch('/app-version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{
+    const cur=window.CricketScorerDownloader&&window.CricketScorerDownloader.getVersionCode?window.CricketScorerDownloader.getVersionCode():0;
+    const el=document.getElementById('verLine');
+    if(el)el.textContent='Latest version: '+v.versionName+(cur&&v.versionCode>cur?' — update available!':'');
+  }).catch(()=>{});
 }
 function installApp(kind){
   const url=kind==='android'?'/CricketScorer.apk':'/CricketScorer-Setup.exe';
@@ -988,10 +995,10 @@ render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798565735 -->
+<!-- build 1798565887 -->
 <script>
 (function(){
-  var BUILD='1798565735';
+  var BUILD='1798565887';
   fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
     var m=t.match(/<!-- build (\d+) -->/);
     if(m&&m[1]!==BUILD&&!location.search.includes('v='+m[1]))
