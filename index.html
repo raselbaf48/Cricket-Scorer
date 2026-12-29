@@ -221,8 +221,8 @@ function vNew(){
   $('#app').innerHTML=`
   <div class="sec">Teams</div>
   <div class="card">
-    <input id="tA" class="uinput" placeholder="Host Team" value="${esc(host)}" oninput="window._host=this.value;document.getElementById('tossA').textContent=this.value||'Host Team'">
-    <input id="tB" class="uinput" placeholder="Visitor Team" value="${esc(vis)}" oninput="window._vis=this.value;document.getElementById('tossB').textContent=this.value||'Visitor Team'">
+    <div style="position:relative"><input id="tA" class="uinput" placeholder="Host Team" value="${esc(host)}" oninput="window._host=this.value;document.getElementById('tossA').textContent=this.value||'Host Team'"></div>
+    <div style="position:relative"><input id="tB" class="uinput" placeholder="Visitor Team" value="${esc(vis)}" oninput="window._vis=this.value;document.getElementById('tossB').textContent=this.value||'Visitor Team'"></div>
   </div>
   <div class="sec">Toss won by?</div>
   <div class="card"><div class="radio-row">
@@ -238,14 +238,13 @@ function vNew(){
   <div class="card"><div class="fmtrow">
     ${['T10','T20','ODI','Test'].map(f=>`<button class="${fmt===f?'on':''}" onclick="setFmt('${f}')">${f}</button>`).join('')}
   </div></div>
-  ${fmt==='Test'?`<div class="sec">No of Days</div>
-  <div class="card"><input id="days" class="uinput" type="number" min="1" max="10" value="${window._days||5}" oninput="window._days=this.value"></div>`:''}
-  <div class="sec">${fmt==='Test'?'Overs per day':'Overs per innings'}</div>
-  <div class="card"><input id="ov" class="uinput" type="number" min="1" max="200" value="${ov}" oninput="window._ov=this.value;if(fmt==='Test'){window._sess=Math.round(this.value/3)||'';const s=document.getElementById('sess');if(s)s.value=window._sess}"></div>
-  ${fmt==='Test'?`<div class="sec">Overs per session</div>
-  <div class="card"><input id="sess" class="uinput" type="number" min="1" max="100" value="${window._sess||30}" oninput="window._sess=this.value"></div>
-  <div class="sec">No of Innings</div>
-  <div class="card"><input id="noInn" class="uinput" type="number" min="1" max="4" value="${window._noInn||4}" oninput="window._noInn=this.value"></div>`:''}
+  ${fmt==='Test'?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px">
+    <div><div class="sec">No of Days</div><div class="card"><input id="days" class="uinput" type="number" min="1" max="10" value="${window._days||5}" oninput="window._days=this.value"></div></div>
+    <div><div class="sec">Overs per day</div><div class="card"><input id="ov" class="uinput" type="number" min="1" max="200" value="${ov}" oninput="window._ov=this.value;window._sess=Math.round(this.value/3)||'';const s=document.getElementById('sess');if(s)s.value=window._sess"></div></div>
+    <div><div class="sec">Overs per session</div><div class="card"><input id="sess" class="uinput" type="number" min="1" max="100" value="${window._sess||30}" oninput="window._sess=this.value"></div></div>
+    <div><div class="sec">No of Innings</div><div class="card"><input id="noInn" class="uinput" type="number" min="1" max="4" value="${window._noInn||4}" oninput="window._noInn=this.value"></div></div>
+  </div>`:`<div class="sec">Overs per innings</div>
+  <div class="card"><input id="ov" class="uinput" type="number" min="1" max="200" value="${ov}" oninput="window._ov=this.value"></div>`}
   <div class="startrow">
     <button class="adv" onclick="go('adv')">Advanced settings</button>
     <button class="btn" onclick="startMatch()">Start match</button>
@@ -1003,7 +1002,7 @@ render();
       +'<p style="color:#555;margin:0 0 18px">Cricket Scorer '+(v.versionName||'')+' is ready. Update now?</p>'
       +'<button id="updNow" style="display:block;width:100%;padding:14px;border:0;border-radius:10px;background:#3d7a33;color:#fff;font-size:16px;font-weight:700;cursor:pointer">Update Now</button>'
       +'</div>';
-    document.body.appendChild(d);
+    const wrap=input.parentElement;wrap.style.position='relative';wrap.appendChild(d);
     document.getElementById('updNow').onclick=function(){
       if(window.CricketScorerDownloader&&window.CricketScorerDownloader.downloadAndInstall)
         window.CricketScorerDownloader.downloadAndInstall(v.apkUrl||'/CricketScorer.apk');
@@ -1023,10 +1022,10 @@ render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798669224 -->
+<!-- build 1798670290 -->
 <script>
 (function(){
-  var BUILD='1798669224';
+  var BUILD='1798670290';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
@@ -1037,7 +1036,7 @@ render();
           +'<div style="font-size:19px;font-weight:600;margin-bottom:8px">New version available</div>'
           +'<div style="color:#555;margin-bottom:18px">Cricket Scorer update is ready. Update now?</div>'
           +'<button id="webUpdNow" style="display:block;width:100%;padding:14px;border:0;border-radius:8px;background:#3d7a33;color:#fff;font-size:16px;font-weight:600;cursor:pointer">Update Now</button></div>';
-        document.body.appendChild(d);
+        const wrap=input.parentElement;wrap.style.position='relative';wrap.appendChild(d);
         document.getElementById('webUpdNow').onclick=function(){location.replace(location.pathname+'?v='+m[1])};
       }
     }).catch(()=>{});
