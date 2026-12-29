@@ -1074,9 +1074,9 @@ function vEditMatch(){
       <tr id="em-outrow-${ii}-${bi}" style="display:${b.out?'table-row':'none'}"><td colspan="7">
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <div style="position:relative;flex:1">
-        <input id="em-kind-${ii}-${bi}" value="${esc(b.kind||'')}" placeholder="Select" readonly ${b.kind?'disabled':''} onclick="kindList(${ii},${bi})" style="width:100%;padding:12px;border:1px solid #bdbdbd;border-radius:6px;background:#fff">
+        <input id="em-kind-${ii}-${bi}" value="${esc(b.kind||'')}" placeholder="Select" readonly onclick="kindList(${ii},${bi})" style="width:100%;padding:12px;border:1px solid #bdbdbd;border-radius:6px;background:#fff">
         <div id="em-kindlist-${ii}-${bi}"></div></div>
-        <input id="em-help-${ii}-${bi}" onfocus="emSuggest(this,${ii})" placeholder="Who helped?" value="${esc(b.help||'')}" style="flex:1;min-width:120px;padding:9px;border:1px solid #bdbdbd;border-radius:6px">
+        <input id="em-help-${ii}-${bi}" data-kind="${esc(b.kind||'')}" onfocus="emSuggest(this,${ii})" placeholder="Who helped?" value="${esc(b.help||'')}" style="flex:1;min-width:120px;padding:9px;border:1px solid #bdbdbd;border-radius:6px">
         <input id="em-bowl-${ii}-${bi}" onfocus="emSuggest(this,${ii})" placeholder="Bowler" value="${esc(b.bowl||'')}" style="flex:1;min-width:120px;padding:9px;border:1px solid #bdbdbd;border-radius:6px">
         </div></td></tr>`;
     });
@@ -1133,7 +1133,24 @@ function toggleOut(ii,bi){
   if(on)kindChange(ii,bi);
   autoEdit();
 }
+function inAtShift(el){
+  // inAtShift
+  const parts=el.id.split('-'),ii=parts[2];
+  const v=+el.value;if(!v)return;
+  document.querySelectorAll('[id^="em-inat-'+ii+'-"]').forEach(e=>{
+    if(e!==el&&+e.value>=v)e.value=+e.value+1;
+  });
+}
 function autoEdit(){
+  // realtimeCheck
+  document.querySelectorAll('[id^="em-br-"]').forEach(e=>{
+    const parts=e.id.split('-'),ii=parts[2],bi=parts[3];
+    const r=+e.value||0,f4=+document.getElementById('em-b4-'+ii+'-'+bi).value||0,
+          f6=+document.getElementById('em-b6-'+ii+'-'+bi).value||0;
+    const bad=f4*4+f6*6>r;
+    e.style.borderColor=bad?'#c62828':'#bdbdbd';
+    e.title=bad?'Boundary run total run er beshi':'';
+  });
   const m=cur();if(!m)return;
   const val=id=>{const e=document.getElementById(id);return e?parseInt(e.value)||0:0};
   m.innings.forEach((x,ii)=>{
@@ -1363,10 +1380,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798687590 -->
+<!-- build 1798688513 -->
 <script>
 (function(){
-  var BUILD='1798687590';
+  var BUILD='1798688513';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
