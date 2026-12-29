@@ -185,7 +185,7 @@ body.dark .iconbtn{color:#bdbdbd}
 body.dark .toggle{background:#424242}
 body.dark .toggle.on{background:#43a047}
 </style></head><body>
-<header><div><h1><b>Cricket</b> <span style="font-weight:300">scorer</span></h1><div style="font-size:13px;opacity:.92;margin-top:1px">Version - 1.8</div></div><div class="hicons"><span onclick="go('matches')" style="cursor:pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5S10.5 3.17 10.5 4v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg></span><span onclick="go('settings')" style="cursor:pointer"><svg width="25" height="25" viewBox="0 0 24 24" fill="#fff"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></span></div></header>
+<header><div><h1><b>Cricket</b> <span style="font-weight:300">scorer</span></h1><div style="font-size:13px;opacity:.92;margin-top:1px">Version - 1.9</div></div><div class="hicons"><span onclick="go('matches')" style="cursor:pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5S10.5 3.17 10.5 4v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg></span><span onclick="go('settings')" style="cursor:pointer"><svg width="25" height="25" viewBox="0 0 24 24" fill="#fff"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></span></div></header>
 <main id="app"></main>
 <nav id="nav"></nav>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
@@ -266,7 +266,7 @@ function renderInner(){document.body.classList.toggle('fixedwin',view==='score'|
   $('#nav').style.display=bare?'none':'flex';
   const nav=[['new',`<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M20.6 3.4c-.4-.4-1-.4-1.4 0l-8.2 8.2c-.9-.4-2-.2-2.7.5L3 17.4c-.8.8-.8 2 0 2.8l.8.8c.8.8 2 .8 2.8 0l5.3-5.3c.7-.7.9-1.8.5-2.7l8.2-8.2c.4-.4.4-1 0-1.4zM5.5 18.5c-.3 0-.5-.2-.5-.5s.2-.5.5-.5.5.2.5.5-.2.5-.5.5z"/><circle cx="19" cy="17" r="3.2"/></svg>`,'New Match'],['teams',`<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5C15 14.17 10.33 13 8 13zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>`,'Teams'],['matches',`<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M13 3a9 9 0 0 0-9 9H1l4 4 4-4H6a7 7 0 1 1 7 7 7 7 0 0 1-7-7H4a9 9 0 1 0 9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>`,'History']];
   $('#nav').innerHTML=nav.map(([v,ic,t])=>`<button class="${view===v||(view==='score'&&v==='matches')?'on':''}" onclick="go('${v}')"><span class="ic">${ic}</span>${t}</button>`).join('');
-  if(view==='matches')vMatches();else if(view==='new')vNew();else if(view==='teams')vTeams();else if(view==='settings')vSettings();else if(view==='adv')vAdv();else if(view==='opening')vOpening();else if(view==='bowler')vChooseBowler();else if(view==='wicket')vWicket();else if(view==='teamDetail')vTeamDetail();else if(view==='addPlayer')vAddPlayer();else if(view==='playerStats')vPlayerStats();else if(view==='board')vBoard();else if(view==='stats')vStats();else vScore();
+  if(view==='matches')vMatches();else if(view==='new')vNew();else if(view==='teams')vTeams();else if(view==='settings')vSettings();else if(view==='adv')vAdv();else if(view==='opening')vOpening();else if(view==='bowler')vChooseBowler();else if(view==='wicket')vWicket();else if(view==='teamDetail')vTeamDetail();else if(view==='addPlayer')vAddPlayer();else if(view==='playerStats')vPlayerStats();else if(view==='board')vBoard();else if(view==='editMatch')vEditMatch();else if(view==='stats')vStats();else vScore();
   window.scrollTo(0,0);
 }
 function go(v){view=v;render()}
@@ -1006,6 +1006,57 @@ function vBoard(){
   }
   $('#app').innerHTML=html;
 }
+
+function editMatch(id){curId=id;view='editMatch';render()}
+function vEditMatch(){
+  const m=cur();if(!m){view='matches';return render()}
+  const num=(id,v)=>`<input id="${id}" type="number" min="0" value="${v}" style="width:64px;padding:8px;border:1px solid #bdbdbd;border-radius:6px;font-size:15px">`;
+  let html=`<div class="backbar"><button onclick="view='matches';render()">←</button>Edit Match</div>`;
+  m.innings.forEach((x,ii)=>{
+    html+=`<div class="sec">${['1st','2nd','3rd','4th'][ii]} Innings — ${esc(x.battingTeam)}</div><div class="card">
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><span>Score</span>${num('em-score-'+ii,x.score)}<span>Wickets</span>${num('em-wk-'+ii,x.wickets)}<span>Balls</span>${num('em-balls-'+ii,x.balls)}</div>
+    <div style="font-weight:600;margin:10px 0 6px">Batsmen (Name, R, B, 4s, 6s, Out)</div>`;
+    x.batters.forEach((b,bi)=>{
+      html+=`<div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
+      <input id="em-bn-${ii}-${bi}" value="${esc(b.name)}" style="flex:1;min-width:110px;padding:8px;border:1px solid #bdbdbd;border-radius:6px">
+      ${num('em-br-'+ii+'-'+bi,b.runs)}${num('em-bb-'+ii+'-'+bi,b.balls)}${num('em-b4-'+ii+'-'+bi,b.fours)}${num('em-b6-'+ii+'-'+bi,b.sixes)}
+      <input id="em-bh-${ii}-${bi}" value="${esc(b.out?b.how:'')}" placeholder="not out / c X b Y" style="flex:1;min-width:130px;padding:8px;border:1px solid #bdbdbd;border-radius:6px"></div>`;
+    });
+    html+=`<div style="font-weight:600;margin:14px 0 6px">Bowlers (Name, Balls, M, R, W)</div>`;
+    x.bowlers.forEach((b,bi)=>{
+      html+=`<div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
+      <input id="em-wn-${ii}-${bi}" value="${esc(b.name)}" style="flex:1;min-width:110px;padding:8px;border:1px solid #bdbdbd;border-radius:6px">
+      ${num('em-wb-'+ii+'-'+bi,b.balls)}${num('em-wm-'+ii+'-'+bi,b.maidens||0)}${num('em-wr-'+ii+'-'+bi,b.runs)}${num('em-ww-'+ii+'-'+bi,b.wickets)}</div>`;
+    });
+    html+=`<div style="font-weight:600;margin:14px 0 6px">Extras (B, LB, WD, NB, P)</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${num('em-xb-'+ii,x.extras.b)}${num('em-xl-'+ii,x.extras.lb)}${num('em-xw-'+ii,x.extras.wd)}${num('em-xn-'+ii,x.extras.nb)}${num('em-xp-'+ii,x.extras.p||0)}</div>
+    </div>`;
+  });
+  html+=`<button class="btn" onclick="saveEditMatch(false)" style="padding:16px;border-radius:8px">Save</button>
+  <button class="btn" onclick="saveEditMatch(true)" style="padding:16px;border-radius:8px">Save &amp; Resume</button>`;
+  $('#app').innerHTML=html;
+}
+function saveEditMatch(resume){
+  const m=cur();const val=id=>{const e=document.getElementById(id);return e?parseInt(e.value)||0:0};
+  const txt=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
+  m.innings.forEach((x,ii)=>{
+    x.score=val('em-score-'+ii);x.wickets=val('em-wk-'+ii);x.balls=val('em-balls-'+ii);
+    x.batters.forEach((b,bi)=>{
+      b.name=txt('em-bn-'+ii+'-'+bi)||b.name;b.runs=val('em-br-'+ii+'-'+bi);b.balls=val('em-bb-'+ii+'-'+bi);
+      b.fours=val('em-b4-'+ii+'-'+bi);b.sixes=val('em-b6-'+ii+'-'+bi);
+      const how=txt('em-bh-'+ii+'-'+bi);b.out=!!how;b.how=how;b.batted=b.batted||b.balls>0||b.out;
+    });
+    x.bowlers.forEach((b,bi)=>{
+      b.name=txt('em-wn-'+ii+'-'+bi)||b.name;b.balls=val('em-wb-'+ii+'-'+bi);b.maidens=val('em-wm-'+ii+'-'+bi);
+      b.runs=val('em-wr-'+ii+'-'+bi);b.wickets=val('em-ww-'+ii+'-'+bi);
+    });
+    x.extras={b:val('em-xb-'+ii),lb:val('em-xl-'+ii),wd:val('em-xw-'+ii),nb:val('em-xn-'+ii),p:val('em-xp-'+ii)};
+  });
+  if(m.status==='done'&&resume)m.status='live';
+  save();
+  if(resume){view='score'}else{view='matches'}
+  render();
+}
 function shareMatch(){
   const m=cur(),i=inn(m);
   const txt=`${m.teamA} v/s ${m.teamB}\n${i.battingTeam} ${i.score}-${i.wickets} (${oversFmt(i.balls)} ov)${m.status==='done'?'\n'+m.result:''}\nhttps://cricket-scorer-baf.pages.dev`;
@@ -1145,10 +1196,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798679269 -->
+<!-- build 1798679665 -->
 <script>
 (function(){
-  var BUILD='1798679269';
+  var BUILD='1798679665';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
