@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cricket Scorer</title>
+<meta name="theme-color" content="#146c2e">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#eef3ee;color:#17251a}
+header{background:linear-gradient(135deg,#0d5c26,#1b8a3c);color:#fff;padding:14px 16px calc(12px);position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+header h1{margin:0;font-size:21px;letter-spacing:.3px}
+header .sub{font-size:12px;opacity:.9;margin-top:2px}
+main{max-width:760px;margin:0 auto;padding:14px 12px 92px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 5px rgba(20,60,30,.12)}
+.card h2{margin:0 0 12px;font-size:17px;color:#0d5c26}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px;color:#33523a}
+input,select,textarea{width:100%;padding:11px 12px;border:1.5px solid #c4d6c7;border-radius:10px;font-size:16px;background:#fbfdfb}
+input:focus,select:focus,textarea:focus{outline:2px solid #2ea44f;border-color:#2ea44f}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.seg{display:flex;gap:8px;margin-top:5px}
+.seg button{flex:1;padding:11px;border:1.5px solid #c4d6c7;background:#fff;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer}
+.seg button.on{background:#146c2e;color:#fff;border-color:#146c2e}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:#146c2e;color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:16px}
+.btn:active{background:#0d5c26}.btn.alt{background:#e6f2e8;color:#0d5c26}.btn.danger{background:#c62828}
+.btn.small{padding:10px;font-size:14px;margin-top:10px}
+.scorehead{background:linear-gradient(135deg,#0d5c26,#1b8a3c);color:#fff;border-radius:14px;padding:16px;margin-bottom:12px}
+.scorehead .teams{font-size:14px;opacity:.95}
+.scorehead .big{font-size:40px;font-weight:800;line-height:1.1}
+.scorehead .meta{font-size:13px;opacity:.95;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:#5a7260;font-size:12px;text-transform:uppercase;padding:6px 4px;border-bottom:2px solid #dce9de}
+td{padding:7px 4px;border-bottom:1px solid #edf3ee}
+td.r,th.r{text-align:right}
+.strike{font-weight:800;color:#0d5c26}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.pad button{padding:17px 0;font-size:19px;font-weight:800;border:0;border-radius:13px;background:#fff;box-shadow:0 1px 5px rgba(20,60,30,.16);cursor:pointer;color:#17251a}
+.pad button:active{transform:scale(.96)}
+.pad .b4{background:#2ea44f;color:#fff}.pad .b6{background:#0d5c26;color:#fff}
+.pad .wk{background:#c62828;color:#fff}.pad .ex{background:#fff3d6;color:#7a5200;font-size:15px}
+.pad .undo{background:#eceff1;color:#37474f;font-size:15px}
+.thisover{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ball{min-width:30px;height:30px;padding:0 6px;border-radius:15px;background:#e6f2e8;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.ball.w{background:#c62828;color:#fff}.ball.f{background:#2ea44f;color:#fff}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #dce9de;display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;padding:11px 0 9px;background:none;border:0;font-size:13px;font-weight:700;color:#5a7260;cursor:pointer}
+nav button.on{color:#0d5c26}
+.matchitem{padding:13px 4px;border-bottom:1px solid #edf3ee;cursor:pointer}
+.matchitem b{font-size:15px}.matchitem .s{font-size:13px;color:#5a7260;margin-top:2px}
+.modal{position:fixed;inset:0;background:rgba(10,30,15,.55);display:none;align-items:flex-end;justify-content:center;z-index:40}
+.modal.open{display:flex}
+.sheet{background:#fff;width:100%;max-width:760px;border-radius:18px 18px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));max-height:85vh;overflow:auto}
+.sheet h3{margin:0 0 12px;color:#0d5c26}
+.opt{display:block;width:100%;text-align:left;padding:13px;border:1.5px solid #c4d6c7;background:#fff;border-radius:11px;margin-bottom:8px;font-size:15px;font-weight:600;cursor:pointer}
+.empty{text-align:center;color:#5a7260;padding:26px 10px;font-size:14px}
+.result{background:#fff8e1;border:1.5px solid #f0c94a;border-radius:12px;padding:14px;font-weight:800;text-align:center;font-size:17px;margin-bottom:12px}
+.muted{color:#5a7260;font-size:13px}
+
+header{display:flex;justify-content:space-between;align-items:center;background:#3d7a33;padding:16px}
+header h1{font-size:26px;font-weight:300}header h1 b{font-weight:800}
+.hicons{display:flex;gap:22px;font-size:21px}
+body{background:#f0f0f0}
+main{padding-top:16px}
+.sec{color:#3d7a33;font-size:19px;margin:18px 2px 8px;font-weight:500}
+.sec:first-child{margin-top:2px}
+.uinput{border:0;border-bottom:1.5px solid #9e9e9e;border-radius:0;background:transparent;padding:14px 2px 8px;font-size:16px}
+.uinput:focus{outline:none;border-bottom:2px solid #3d7a33}
+.radio-row{display:flex;gap:34px;padding:6px 2px}
+.radio{display:flex;align-items:center;gap:10px;font-size:16px;cursor:pointer;background:none;border:0;padding:6px 0}
+.radio .dot{width:27px;height:27px;border-radius:50%;border:2.5px solid #757575;display:flex;align-items:center;justify-content:center;flex:none}
+.radio.on .dot{border-color:#3d7a33}
+.radio.on .dot::after{content:'';width:15px;height:15px;border-radius:50%;background:#3d7a33}
+.startrow{display:flex;align-items:center;gap:14px;margin-top:22px}
+.startrow .adv{flex:1;text-align:center;font-size:17px;cursor:pointer;background:none;border:0;padding:14px 0}
+.startrow .btn{flex:1.15;margin-top:0;background:#3d7a33;border-radius:8px;padding:17px;font-size:17px;font-weight:500}
+nav button{font-size:14px;font-weight:500;color:#616161}
+nav button .ic{display:block;font-size:22px;margin-bottom:2px}
+nav button.on{color:#3d7a33}
+.card{border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.scorehead{background:#3d7a33}
+.btn{background:#3d7a33}.card h2{color:#3d7a33}
+</style></head><body>
+<header><h1><b>Cricket</b> <span style="font-weight:300">scorer</span></h1><div class="hicons"><span>🔔</span><span>⚙️</span></div></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<script>
+const KEY='cricketScorer.v1';
+let DB=JSON.parse(localStorage.getItem(KEY)||'{"matches":[],"teams":[]}');if(!DB.teams)DB.teams=[];
+let view='new', curId=null, tossWinner='A', optChoice='bat', advOpen=false;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){localStorage.setItem(KEY,JSON.stringify(DB))}
+function cur(){return DB.matches.find(m=>m.id===curId)}
+function inn(m){return m.innings[m.innings.length-1]}
+function oversFmt(b){return Math.floor(b/6)+'.'+(b%6)}
+function sr(r,b){return b?(r/b*100).toFixed(1):'0.0'}
+function econ(r,b){return b?(r/(b/6)).toFixed(2):'0.00'}
+
+function render(){
+  const nav=[['new','🏏','New Match'],['teams','👥','Teams'],['matches','🕘','History']];
+  $('#nav').innerHTML=nav.map(([v,ic,t])=>`<button class="${view===v||(view==='score'&&v==='matches')?'on':''}" onclick="go('${v}')"><span class="ic">${ic}</span>${t}</button>`).join('');
+  if(view==='matches')vMatches();else if(view==='new')vNew();else if(view==='teams')vTeams();else if(view==='stats')vStats();else vScore();
+  window.scrollTo(0,0);
+}
+function go(v){view=v;render()}
+
+function vMatches(){
+  const ms=[...DB.matches].reverse();
+  $('#app').innerHTML=`<div class="card"><h2>Matches</h2>${ms.length?ms.map(m=>{
+    const i=inn(m);
+    return `<div class="matchitem" onclick="openMatch('${m.id}')"><b>${esc(m.teamA)} vs ${esc(m.teamB)}</b>
+    <div class="s">${m.date} • ${m.overs} overs • ${m.status==='done'?esc(m.result):`${esc(i.battingTeam)} ${i.score}/${i.wickets} (${oversFmt(i.balls)} ov) — Live`}</div></div>`;
+  }).join(''):'<div class="empty">No matches yet.<br>Tap New Match to start scoring.</div>'}</div>`;
+}
+function openMatch(id){curId=id;view='score';render()}
+
+function vNew(){
+  const host=window._host||'',vis=window._vis||'',ov=window._ov||16;
+  const teamOpts=DB.teams.map(t=>`<option value="${esc(t.name)}">`).join('');
+  $('#app').innerHTML=`
+  <div class="sec">Teams</div>
+  <div class="card">
+    <input id="tA" class="uinput" list="teamList" placeholder="Host Team" value="${esc(host)}" oninput="window._host=this.value">
+    <input id="tB" class="uinput" list="teamList" placeholder="Visitor Team" value="${esc(vis)}" oninput="window._vis=this.value">
+    <datalist id="teamList">${teamOpts}</datalist>
+  </div>
+  <div class="sec">Toss won by?</div>
+  <div class="card"><div class="radio-row">
+    <button class="radio ${tossWinner==='A'?'on':''}" onclick="tossWinner='A';vNew()"><span class="dot"></span>${esc(host||'Host Team')}</button>
+    <button class="radio ${tossWinner==='B'?'on':''}" onclick="tossWinner='B';vNew()"><span class="dot"></span>${esc(vis||'Visitor Team')}</button>
+  </div></div>
+  <div class="sec">Opted to?</div>
+  <div class="card"><div class="radio-row">
+    <button class="radio ${optChoice==='bat'?'on':''}" onclick="optChoice='bat';vNew()"><span class="dot"></span>Bat</button>
+    <button class="radio ${optChoice==='bowl'?'on':''}" onclick="optChoice='bowl';vNew()"><span class="dot"></span>Bowl</button>
+  </div></div>
+  <div class="sec">Overs?</div>
+  <div class="card"><input id="ov" class="uinput" type="number" min="1" max="50" value="${ov}" oninput="window._ov=this.value"></div>
+  ${advOpen?`<div class="sec">Advanced settings</div><div class="card">
+    <label>Players / team</label><input id="pp" type="number" min="2" max="15" value="${window._pp||11}" oninput="window._pp=this.value">
+    <label>Host Team players (optional, one per line)</label><textarea id="pA" rows="3" placeholder="Player names…" oninput="window._pA=this.value">${esc(window._pA||'')}</textarea>
+    <label>Visitor Team players (optional, one per line)</label><textarea id="pB" rows="3" placeholder="Player names…" oninput="window._pB=this.value">${esc(window._pB||'')}</textarea>
+  </div>`:''}
+  <div class="startrow">
+    <button class="adv" onclick="advOpen=!advOpen;vNew()">Advanced settings</button>
+    <button class="btn" onclick="startMatch()">Start match</button>
+  </div>`;
+}
+function vTeams(){
+  $('#app').innerHTML=`<div class="sec">Teams</div><div class="card">
+  ${DB.teams.length?DB.teams.map((t,i)=>`<div class="matchitem"><b>${esc(t.name)}</b>
+    <div class="s">${t.players.length} players${t.players.length?': '+t.players.map(esc).join(', '):''}</div>
+    <button class="btn alt small" onclick="useTeam(${i})">Use in New Match</button>
+    <button class="btn danger small" onclick="delTeam(${i})">Delete Team</button></div>`).join('')
+    :'<div class="empty">No saved teams yet.</div>'}
+  </div>
+  <div class="sec">Add Team</div><div class="card">
+    <input id="newTeam" class="uinput" placeholder="Team name">
+    <label>Players (one per line)</label><textarea id="newPlayers" rows="4" placeholder="Player names…"></textarea>
+    <button class="btn" onclick="addTeam()">Save Team</button>
+  </div>
+  <button class="btn alt" onclick="go('stats')">Player Stats</button>`;
+}
+function addTeam(){
+  const name=$('#newTeam').value.trim();if(!name)return alert('Team name dao');
+  const players=$('#newPlayers').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  const ex=DB.teams.find(t=>t.name.toLowerCase()===name.toLowerCase());
+  if(ex)ex.players=players;else DB.teams.push({name,players});
+  save();render();
+}
+function delTeam(i){if(!confirm('Delete this team?'))return;DB.teams.splice(i,1);save();render()}
+function useTeam(i){
+  const t=DB.teams[i];
+  if(!window._host){window._host=t.name;window._pA=t.players.join('\n')}
+  else{window._vis=t.name;window._pB=t.players.join('\n')}
+  go('new');
+}
+function playerList(txt,team,n){
+  const names=txt.split('\n').map(s=>s.trim()).filter(Boolean);
+  const out=[];for(let i=0;i<n;i++)out.push(names[i]||`${team} Player ${i+1}`);
+  return out;
+}
+function newInnings(batTeam,bowlTeam,players){
+  return {battingTeam:batTeam,bowlingTeam:bowlTeam,score:0,wickets:0,balls:0,
+    extras:{wd:0,nb:0,b:0,lb:0},
+    batters:players.map(name=>({name,runs:0,balls:0,fours:0,sixes:0,out:false,how:'',batted:false})),
+    bowlers:[],striker:0,nonStriker:1,bowler:-1,nextBatter:2,fow:[],thisOver:[],history:[],done:false};
+}
+function startMatch(){
+  const teamA=($('#tA')?.value||window._host||'').trim()||'Host Team', teamB=($('#tB')?.value||window._vis||'').trim()||'Visitor Team';
+  const overs=Math.max(1,parseInt($('#ov')?.value||window._ov)||16), pp=Math.max(2,parseInt($('#pp')?.value||window._pp)||11);
+  const savedA=DB.teams.find(t=>t.name.toLowerCase()===teamA.toLowerCase());
+  const savedB=DB.teams.find(t=>t.name.toLowerCase()===teamB.toLowerCase());
+  const playersA=playerList($('#pA')?.value||window._pA||(savedA?savedA.players.join('\n'):''),teamA,pp);
+  const playersB=playerList($('#pB')?.value||window._pB||(savedB?savedB.players.join('\n'):''),teamB,pp);
+  const tossTeam=tossWinner==='A'?teamA:teamB;
+  const batFirst=(optChoice==='bat')?tossTeam:(tossTeam===teamA?teamB:teamA);
+  const m={id:Date.now().toString(36),date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit'}),
+    teamA,teamB,overs,pp,playersA,playersB,toss:`${tossTeam} won the toss and chose to ${optChoice}`,
+    innings:[],status:'live',result:''};
+  m.innings.push(newInnings(batFirst,batFirst===teamA?teamB:teamA,batFirst===teamA?playersA:playersB));
+  m.innings[0].batters[0].batted=m.innings[0].batters[1].batted=true;
+  DB.matches.push(m);save();curId=m.id;view='score';render();pickBowler(true);
+}
+function bowlPlayers(m,i){return i.bowlingTeam===m.teamA?m.playersA:m.playersB}
+function modal(html){$('#sheet').innerHTML=html;$('#modal').classList.add('open')}
+function closeModal(){$('#modal').classList.remove('open')}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+
+function pickBowler(first){
+  const m=cur(),i=inn(m);
+  const names=bowlPlayers(m,i);
+  modal(`<h3>${first?'Select opening bowler':'Select next bowler'}</h3>`+
+    names.map((n,idx)=>`<button class="opt" onclick="setBowler(${idx})">${esc(n)}</button>`).join(''));
+}
+function setBowler(idx){
+  const m=cur(),i=inn(m),name=bowlPlayers(m,i)[idx];
+  let bi=i.bowlers.findIndex(b=>b.name===name);
+  if(bi<0){i.bowlers.push({name,balls:0,runs:0,wickets:0});bi=i.bowlers.length-1}
+  i.bowler=bi;save();closeModal();render();
+}
+function snapshot(i){i.history.push(JSON.stringify({...i,history:undefined}));if(i.history.length>300)i.history.shift()}
+function undo(){
+  const m=cur(),i=inn(m);if(!i.history.length)return;
+  const h=i.history;Object.assign(i,JSON.parse(h.pop()));i.history=h;
+  if(m.status==='done'){m.status='live';m.result=''}
+  save();render();
+}
+function swapStrike(i){[i.striker,i.nonStriker]=[i.nonStriker,i.striker]}
+
+function ball(type,runs){
+  const m=cur(),i=inn(m);
+  if(i.done||i.bowler<0){if(i.bowler<0)pickBowler();return}
+  snapshot(i);
+  const bat=i.batters[i.striker],bowl=i.bowlers[i.bowler];
+  let label='',legal=true,batRuns=0,teamRuns=0,bowlRuns=0;
+  if(type==='run'){batRuns=runs;teamRuns=runs;bowlRuns=runs;label=''+runs;bat.balls++}
+  else if(type==='wd'){legal=false;i.extras.wd+=1+runs;teamRuns=1+runs;bowlRuns=1+runs;label=runs?`Wd+${runs}`:'Wd'}
+  else if(type==='nb'){legal=false;i.extras.nb+=1+runs;batRuns=runs;teamRuns=1+runs;bowlRuns=1+runs;label=runs?`Nb+${runs}`:'Nb';bat.balls++}
+  else if(type==='b'||type==='lb'){i.extras[type]+=runs;teamRuns=runs;label=(type==='b'?'B':'Lb')+runs;bat.balls++}
+  bat.runs+=batRuns;if(batRuns===4)bat.fours++;if(batRuns===6)bat.sixes++;
+  i.score+=teamRuns;bowl.runs+=bowlRuns;
+  if(legal){i.balls++;bowl.balls++}
+  i.thisOver.push(label);
+  const crossed=(type==='wd'?runs:teamRuns-(type==='nb'?1:0))%2===1;
+  if(crossed)swapStrike(i);
+  afterBall(m,i,legal);
+}
+function wicket(kind){
+  const m=cur(),i=inn(m);if(i.done||i.bowler<0)return;
+  snapshot(i);
+  const bat=i.batters[i.striker],bowl=i.bowlers[i.bowler];
+  bat.balls++;bat.out=true;bat.how=kind==='Run out'?'run out':kind.toLowerCase()+(kind==='Bowled'||kind==='LBW'||kind==='Caught'||kind==='Stumped'||kind==='Hit wicket'?' b '+bowl.name:'');
+  i.wickets++;i.balls++;bowl.balls++;
+  if(kind!=='Run out')bowl.wickets++;
+  i.fow.push(`${i.score}-${i.wickets} (${bat.name}, ${oversFmt(i.balls)} ov)`);
+  i.thisOver.push('W');
+  closeModal();
+  if(i.wickets>=m.pp-1){i.done=true;afterBall(m,i,true,true);return}
+  i.striker=i.nextBatter++;i.batters[i.striker].batted=true;
+  afterBall(m,i,true);
+}
+function wicketMenu(){
+  modal(`<h3>Wicket type</h3>`+['Bowled','Caught','LBW','Run out','Stumped','Hit wicket']
+    .map(k=>`<button class="opt" onclick="wicket('${k}')">${k}</button>`).join('')+
+    `<button class="btn alt" onclick="closeModal()">Cancel</button>`);
+}
+function extraMenu(type){
+  const names={wd:'Wide',nb:'No ball',b:'Bye',lb:'Leg bye'};
+  modal(`<h3>${names[type]} — runs ${type==='wd'||type==='nb'?'in addition':''}</h3><div class="pad">`+
+    [0,1,2,3,4].map(r=>`<button onclick="closeModal();ball('${type}',${r})">${r}</button>`).join('')+
+    `</div><button class="btn alt" onclick="closeModal()">Cancel</button>`);
+}
+function afterBall(m,i,legal,forceDone){
+  const target=m.innings.length===2?m.innings[0].score+1:null;
+  if(target&&i.score>=target)i.done=true;
+  if(i.balls>=m.overs*6)i.done=true;
+  if(i.done){finishInnings(m,i)}
+  else if(legal&&i.balls%6===0){swapStrike(i);i.thisOver=[];save();render();pickBowler();return}
+  save();render();
+}
+function finishInnings(m,i){
+  if(m.innings.length===1){
+    // wait for user to start 2nd innings
+  }else{
+    const first=m.innings[0];
+    m.status='done';
+    if(i.score>first.score)m.result=`${i.battingTeam} won by ${m.pp-1-i.wickets} wicket${m.pp-1-i.wickets===1?'':'s'}`;
+    else if(i.score<first.score)m.result=`${first.battingTeam} won by ${first.score-i.score} run${first.score-i.score===1?'':'s'}`;
+    else m.result='Match tied';
+  }
+}
+function startSecond(){
+  const m=cur(),f=m.innings[0];
+  const ni=newInnings(f.bowlingTeam,f.battingTeam,f.bowlingTeam===m.teamA?m.playersA:m.playersB);
+  ni.batters[0].batted=ni.batters[1].batted=true;
+  m.innings.push(ni);save();render();pickBowler(true);
+}
+function deleteMatch(){
+  if(!confirm('Delete this match?'))return;
+  DB.matches=DB.matches.filter(x=>x.id!==curId);save();view='matches';render();
+}
+function inningsCard(m,i,title){
+  const batRows=i.batters.filter(b=>b.batted).map((b,idx)=>{
+    const onStrike=!i.done&&i.batters[i.striker]===b;
+    return `<tr><td class="${onStrike?'strike':''}">${esc(b.name)}${onStrike?' *':''}<div class="muted">${b.out?esc(b.how):'not out'}</div></td>
+    <td class="r"><b>${b.runs}</b></td><td class="r">${b.balls}</td><td class="r">${b.fours}</td><td class="r">${b.sixes}</td><td class="r">${sr(b.runs,b.balls)}</td></tr>`;
+  }).join('');
+  const bowlRows=i.bowlers.map(b=>`<tr><td>${esc(b.name)}</td><td class="r">${oversFmt(b.balls)}</td><td class="r">${b.runs}</td><td class="r"><b>${b.wickets}</b></td><td class="r">${econ(b.runs,b.balls)}</td></tr>`).join('');
+  const ex=i.extras,exTot=ex.wd+ex.nb+ex.b+ex.lb;
+  return `<div class="card"><h2>${title}: ${esc(i.battingTeam)} ${i.score}/${i.wickets} (${oversFmt(i.balls)} ov)</h2>
+  <table><tr><th>Batter</th><th class="r">R</th><th class="r">B</th><th class="r">4s</th><th class="r">6s</th><th class="r">SR</th></tr>${batRows}</table>
+  <p class="muted">Extras: ${exTot} (wd ${ex.wd}, nb ${ex.nb}, b ${ex.b}, lb ${ex.lb})</p>
+  ${i.fow.length?`<p class="muted">Fall of wickets: ${i.fow.map(esc).join(' • ')}</p>`:''}
+  <table><tr><th>Bowler</th><th class="r">Ov</th><th class="r">Runs</th><th class="r">Wkts</th><th class="r">Econ</th></tr>${bowlRows||'<tr><td colspan="5" class="muted">No bowler yet</td></tr>'}</table></div>`;
+}
+function vScore(){
+  const m=cur();if(!m){view='matches';return render()}
+  const i=inn(m),target=m.innings.length===2?m.innings[0].score+1:null;
+  const crr=i.balls?(i.score/(i.balls/6)).toFixed(2):'0.00';
+  let chase='';
+  if(target&&!i.done){
+    const need=target-i.score,ballsLeft=m.overs*6-i.balls;
+    chase=` • Need ${need} off ${ballsLeft} balls • RRR ${ballsLeft?(need/(ballsLeft/6)).toFixed(2):'—'}`;
+  }
+  const bat=i.batters[i.striker],non=i.batters[i.nonStriker],bowl=i.bowlers[i.bowler];
+  let html=`<div class="scorehead"><div class="teams">${esc(m.teamA)} vs ${esc(m.teamB)} • ${m.overs} overs</div>
+  <div class="big">${esc(i.battingTeam)} ${i.score}/${i.wickets}</div>
+  <div class="meta">Overs ${oversFmt(i.balls)} / ${m.overs} • CRR ${crr}${target?` • Target ${target}`:''}${chase}</div>
+  <div class="meta">${esc(m.toss)}</div></div>`;
+  if(m.status==='done')html+=`<div class="result">🏆 ${esc(m.result)}</div>`;
+  if(!i.done){
+    html+=`<div class="card"><table>
+    <tr><th>Batter</th><th class="r">R</th><th class="r">B</th><th class="r">4s</th><th class="r">6s</th><th class="r">SR</th></tr>
+    <tr><td class="strike">${esc(bat.name)} *</td><td class="r"><b>${bat.runs}</b></td><td class="r">${bat.balls}</td><td class="r">${bat.fours}</td><td class="r">${bat.sixes}</td><td class="r">${sr(bat.runs,bat.balls)}</td></tr>
+    <tr><td>${esc(non.name)}</td><td class="r"><b>${non.runs}</b></td><td class="r">${non.balls}</td><td class="r">${non.fours}</td><td class="r">${non.sixes}</td><td class="r">${sr(non.runs,non.balls)}</td></tr></table>
+    <p class="muted" style="margin:10px 0 0">Bowler: <b>${bowl?esc(bowl.name):'—'}</b>${bowl?` ${oversFmt(bowl.balls)}-${bowl.runs}-${bowl.wickets}`:''}</p>
+    <div class="thisover">${i.thisOver.map(b=>`<span class="ball ${b==='W'?'w':(b==='4'||b==='6')?'f':''}">${esc(b)}</span>`).join('')||'<span class="muted">This over</span>'}</div></div>
+    <div class="card"><div class="pad">
+    ${[0,1,2,3].map(r=>`<button onclick="ball('run',${r})">${r}</button>`).join('')}
+    <button class="b4" onclick="ball('run',4)">4</button><button onclick="ball('run',5)">5</button>
+    <button class="b6" onclick="ball('run',6)">6</button><button class="wk" onclick="wicketMenu()">Wicket</button>
+    <button class="ex" onclick="extraMenu('wd')">Wide</button><button class="ex" onclick="extraMenu('nb')">No Ball</button>
+    <button class="ex" onclick="extraMenu('b')">Bye</button><button class="ex" onclick="extraMenu('lb')">Leg Bye</button>
+    <button class="undo" onclick="undo()">↩ Undo</button><button class="undo" onclick="pickBowler()">Bowler</button>
+    <button class="undo" onclick="swapStrike(inn(cur()));save();render()">Swap Strike</button>
+    <button class="undo" onclick="endInningsEarly()">End Innings</button>
+    </div></div>`;
+  }else if(m.innings.length===1){
+    html+=`<div class="result">Innings break — ${esc(i.bowlingTeam)} need ${i.score+1} to win</div>
+    <button class="btn" onclick="startSecond()">Start 2nd Innings</button>
+    <button class="btn alt" onclick="undo()">↩ Undo last ball</button>`;
+  }else{
+    html+=`<button class="btn alt" onclick="undo()">↩ Undo last ball</button>`;
+  }
+  html+=m.innings.map((x,idx)=>inningsCard(m,x,idx===0?'1st Innings':'2nd Innings')).join('');
+  html+=`<button class="btn danger small" onclick="deleteMatch()">Delete Match</button>`;
+  $('#app').innerHTML=html;
+}
+function endInningsEarly(){
+  const m=cur(),i=inn(m);
+  if(!confirm('End this innings now?'))return;
+  snapshot(i);i.done=true;finishInnings(m,i);save();render();
+}
+function vStats(){
+  const bat={},bowl={};
+  DB.matches.forEach(m=>m.innings.forEach(i=>{
+    i.batters.filter(b=>b.batted).forEach(b=>{
+      const s=bat[b.name]=bat[b.name]||{name:b.name,inn:0,runs:0,balls:0,outs:0,hs:0};
+      s.inn++;s.runs+=b.runs;s.balls+=b.balls;if(b.out)s.outs++;s.hs=Math.max(s.hs,b.runs);
+    });
+    i.bowlers.forEach(b=>{
+      const s=bowl[b.name]=bowl[b.name]||{name:b.name,balls:0,runs:0,wickets:0};
+      s.balls+=b.balls;s.runs+=b.runs;s.wickets+=b.wickets;
+    });
+  }));
+  const bats=Object.values(bat).sort((a,b)=>b.runs-a.runs);
+  const bowls=Object.values(bowl).sort((a,b)=>b.wickets-a.wickets);
+  $('#app').innerHTML=`<div class="card"><h2>Batting Stats</h2>${bats.length?
+    `<table><tr><th>Player</th><th class="r">Inn</th><th class="r">Runs</th><th class="r">HS</th><th class="r">Avg</th><th class="r">SR</th></tr>`+
+    bats.map(s=>`<tr><td>${esc(s.name)}</td><td class="r">${s.inn}</td><td class="r"><b>${s.runs}</b></td><td class="r">${s.hs}</td><td class="r">${s.outs?(s.runs/s.outs).toFixed(1):'—'}</td><td class="r">${sr(s.runs,s.balls)}</td></tr>`).join('')+'</table>'
+    :'<div class="empty">No stats yet.</div>'}</div>
+  <div class="card"><h2>Bowling Stats</h2>${bowls.length?
+    `<table><tr><th>Player</th><th class="r">Ov</th><th class="r">Runs</th><th class="r">Wkts</th><th class="r">Econ</th></tr>`+
+    bowls.map(s=>`<tr><td>${esc(s.name)}</td><td class="r">${oversFmt(s.balls)}</td><td class="r">${s.runs}</td><td class="r"><b>${s.wickets}</b></td><td class="r">${econ(s.runs,s.balls)}</td></tr>`).join('')+'</table>'
+    :'<div class="empty">No stats yet.</div>'}</div>`;
+}
+render();
+</script></body></html>
