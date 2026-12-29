@@ -1258,6 +1258,17 @@ function vScore(){
       </div></div>
     </div>`;
   }else if(m.innings.length<m.totalInn){
+    // endInnPopup
+    if(!i.popupShown){i.popupShown=true;save();
+      const need=aggScore(m,i.battingTeam)-aggScore(m,i.bowlingTeam)+1;
+      const ov=m.format==='Test'?m.overs:m.overs;
+      setTimeout(()=>modal(`<h3>End of the ${['first','second','third'][m.innings.length-1]} inning</h3>
+      <p>${esc(i.bowlingTeam)} need ${need} runs in ${ov} overs.</p>
+      <p>Required Run Rate: ${(need/ov).toFixed(2)}</p>
+      <div style="display:flex;justify-content:flex-end;gap:28px;margin-top:18px">
+      <button onclick="closeModal()" style="background:none;border:0;color:#3d7a33;font-size:15px;cursor:pointer">CANCEL</button>
+      <button onclick="closeModal();startSecond()" style="background:none;border:0;color:#3d7a33;font-size:15px;cursor:pointer">OK</button></div>`),100);
+    }
     const lead=aggScore(m,i.battingTeam)-aggScore(m,i.bowlingTeam);
     html+=`<div class="result">Innings break — ${esc(i.battingTeam)} ${lead>=0?'lead by '+lead:'trail by '+(-lead)}</div>
     <button class="btn" onclick="startSecond()">Start ${['','2nd','3rd','4th'][m.innings.length]} Innings</button>
@@ -1339,10 +1350,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798687019 -->
+<!-- build 1798687105 -->
 <script>
 (function(){
-  var BUILD='1798687019';
+  var BUILD='1798687105';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
