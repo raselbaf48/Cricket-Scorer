@@ -139,7 +139,7 @@ nav button .ic{line-height:1}
 const KEY='cricketScorer.v1';
 let DB=JSON.parse(localStorage.getItem(KEY)||'{"matches":[],"teams":[]}');if(!DB.teams)DB.teams=[];
 let view='new', curId=null, tossWinner='A', optChoice='bat', advOpen=false, fmt='T20';
-let extraSel=null, boardTab='sb', pendingMatch=null;
+let extraSel=null, boardTab='sb', pendingMatch=null, wkKind='Bowled', wkCrossed=false, wkRuns=0;
 let SET=JSON.parse(localStorage.getItem('cricketScorer.set')||'{"pp":11,"nb":true,"nbRe":true,"nbRun":1,"wd":true,"wdRe":true,"wdRun":1}');
 function saveSet(){localStorage.setItem('cricketScorer.set',JSON.stringify(SET))}
 const $=s=>document.querySelector(s);
@@ -152,12 +152,12 @@ function sr(r,b){return b?(r/b*100).toFixed(1):'0.0'}
 function econ(r,b){return b?(r/(b/6)).toFixed(2):'0.00'}
 
 function render(){
-  const bare=['score','board','opening','bowler'].includes(view);
+  const bare=['score','board','opening','bowler','wicket'].includes(view);
   document.querySelector('header').style.display=bare?'none':'flex';
   $('#nav').style.display=bare?'none':'flex';
   const nav=[['new',`<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M20.6 3.4c-.4-.4-1-.4-1.4 0l-8.2 8.2c-.9-.4-2-.2-2.7.5L3 17.4c-.8.8-.8 2 0 2.8l.8.8c.8.8 2 .8 2.8 0l5.3-5.3c.7-.7.9-1.8.5-2.7l8.2-8.2c.4-.4.4-1 0-1.4zM5.5 18.5c-.3 0-.5-.2-.5-.5s.2-.5.5-.5.5.2.5.5-.2.5-.5.5z"/><circle cx="19" cy="17" r="3.2"/></svg>`,'New Match'],['teams',`<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5C15 14.17 10.33 13 8 13zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>`,'Teams'],['matches',`<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M13 3a9 9 0 0 0-9 9H1l4 4 4-4H6a7 7 0 1 1 7 7 7 7 0 0 1-7-7H4a9 9 0 1 0 9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>`,'History']];
   $('#nav').innerHTML=nav.map(([v,ic,t])=>`<button class="${view===v||(view==='score'&&v==='matches')?'on':''}" onclick="go('${v}')"><span class="ic">${ic}</span>${t}</button>`).join('');
-  if(view==='matches')vMatches();else if(view==='new')vNew();else if(view==='teams')vTeams();else if(view==='settings')vSettings();else if(view==='adv')vAdv();else if(view==='opening')vOpening();else if(view==='bowler')vChooseBowler();else if(view==='board')vBoard();else if(view==='stats')vStats();else vScore();
+  if(view==='matches')vMatches();else if(view==='new')vNew();else if(view==='teams')vTeams();else if(view==='settings')vSettings();else if(view==='adv')vAdv();else if(view==='opening')vOpening();else if(view==='bowler')vChooseBowler();else if(view==='wicket')vWicket();else if(view==='board')vBoard();else if(view==='stats')vStats();else vScore();
   window.scrollTo(0,0);
 }
 function go(v){view=v;render()}
@@ -407,10 +407,7 @@ function moreRuns(){
 }
 function tapRun(r){
   const sel=extraSel;extraSel=null;
-  if(sel==='wk'){
-    if(r===0){wicketMenu();return}
-    runOutRuns(r);return;
-  }
+  if(sel==='wk'){wkRuns=r;wkKind=r>0?'Run out striker':'Bowled';view='wicket';render();return}
   if(sel){ball(sel,r);return}
   ball('run',r);
 }
@@ -468,6 +465,62 @@ function doneBowler(){
     if(team&&!team.players.includes(name))team.players.push(name);
   }
   view='score';save();setBowler(idx);
+}
+
+function vWicket(){
+  const needHelp=['Catch out','Stumping','Run out striker','Run out non-striker'].includes(wkKind);
+  $('#app').innerHTML=`<div class="mhead"><div class="row1"><button class="ic" onclick="view='score';render()">←</button><span class="ttl">Fall of wicket</span></div></div>
+  <div class="sec">How wicket fall?</div>
+  <select id="wkSel" onchange="wkKind=this.value;render()" style="border:0;background:transparent;font-size:16px;padding:14px 2px;width:100%">
+    ${['Bowled','Catch out','Run out striker','Run out non-striker','Stumping','LBW','Hit wicket'].map(k=>`<option ${k===wkKind?'selected':''}>${k}</option>`).join('')}
+  </select>
+  ${wkKind==='Catch out'?`<button class="chk ${wkCrossed?'on':''}" onclick="wkCrossed=!wkCrossed;render()" style="margin:10px 0"><span class="box">${wkCrossed?'✓':''}</span>Did batsmen crossed?</button>`:''}
+  ${needHelp?`<div class="sec">Who helped?</div>
+  <input id="wkHelp" class="uinput" list="helpList" style="margin-bottom:8px">
+  <datalist id="helpList">${bowlPlayers(cur(),inn(cur())).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`:''}
+  <div class="sec">New batsman</div>
+  <input id="wkNew" class="uinput" list="newBatList" style="border-bottom:2px solid #3d7a33">
+  <datalist id="newBatList">${inn(cur()).batters.filter(b=>!b.batted).map(b=>`<option value="${esc(b.name)}">`).join('')}</datalist>
+  <button class="btn" onclick="doneWicket()" style="padding:17px;font-size:17px;font-weight:500;border-radius:8px;margin-top:34px">Done</button>`;
+}
+function doneWicket(){
+  const helper=document.getElementById('wkHelp')?.value.trim()||'';
+  const newName=document.getElementById('wkNew').value.trim();
+  applyWicket(wkKind,helper,wkCrossed,newName,wkRuns);
+  wkKind='Bowled';wkCrossed=false;wkRuns=0;
+}
+function applyWicket(kind,helper,crossed,newName,runs){
+  const m=cur(),i=inn(m);if(i.done||i.bowler<0){view='score';render();return}
+  snapshot(i);
+  const outIdx=kind==='Run out non-striker'?i.nonStriker:i.striker;
+  const bat=i.batters[outIdx],bowl=i.bowlers[i.bowler];
+  bat.balls++;bat.out=true;
+  if(runs&&outIdx===i.striker)bat.runs+=runs;
+  const howMap={'Bowled':`bowled b ${bowl.name}`,'Catch out':`c ${helper||'?'} b ${bowl.name}`,
+    'Run out striker':`run out${helper?' ('+helper+')':''}`,'Run out non-striker':`run out${helper?' ('+helper+')':''}`,
+    'Stumping':`st ${helper||'?'} b ${bowl.name}`,'LBW':`lbw b ${bowl.name}`,'Hit wicket':`hit wicket b ${bowl.name}`};
+  bat.how=howMap[kind]||kind.toLowerCase();
+  i.score+=runs||0;i.wickets++;i.balls++;bowl.balls++;bowl.runs+=runs||0;
+  if(!kind.startsWith('Run out'))bowl.wickets++;
+  i.fow.push(`${i.score}-${i.wickets} (${bat.name}, ${oversFmt(i.balls)} ov)`);
+  i.thisOver.push(runs?runs+'W':'W');i.overRuns+=runs||0;
+  trackPartnership(i,runs||0,true);closePartnership(i);
+  view='score';
+  if(i.wickets>=m.pp-1){i.done=true;afterBall(m,i,true,true);return}
+  let ni=i.nextBatter++;
+  if(newName){
+    const ex=i.batters.findIndex(b=>!b.batted&&b.name.toLowerCase()===newName.toLowerCase());
+    if(ex>=0)ni=ex;
+    else{
+      i.batters[ni].name=newName;
+      const team=DB.teams.find(t=>t.name.toLowerCase()===i.battingTeam.toLowerCase());
+      if(team&&!team.players.includes(newName))team.players.push(newName);
+    }
+  }
+  i.batters[ni].batted=true;
+  if(outIdx===i.striker)i.striker=ni;else i.nonStriker=ni;
+  if(crossed||(runs&&runs%2===1))swapStrike(i);
+  afterBall(m,i,true);
 }
 function bowlPlayers(m,i){return i.bowlingTeam===m.teamA?m.playersA:m.playersB}
 function modal(html){$('#sheet').innerHTML=html;$('#modal').classList.add('open')}
