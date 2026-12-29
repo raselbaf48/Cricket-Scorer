@@ -144,7 +144,7 @@ body.native .backbar{padding-top:calc(16px + 30px)}
 const KEY='cricketScorer.v1';
 let DB=JSON.parse(localStorage.getItem(KEY)||'{"matches":[],"teams":[]}');if(!DB.teams)DB.teams=[];
 let view='new', curId=null, tossWinner='A', optChoice='bat', advOpen=false, fmt='T20';
-let extraSel=null, boardTab='sb', pendingMatch=null, wkKind='Bowled', wkCrossed=false, wkRuns=0;
+let extraSel=null, boardTab='sb', pendingMatch=null, wkKind='Bowled', wkCrossed=false, wkRuns=0, teamIdx=null, playerEditIdx=null;
 let SET=JSON.parse(localStorage.getItem('cricketScorer.set')||'{"pp":11,"nb":true,"nbRe":true,"nbRun":1,"wd":true,"wdRe":true,"wdRun":1}');
 function saveSet(){localStorage.setItem('cricketScorer.set',JSON.stringify(SET))}
 const $=s=>document.querySelector(s);
@@ -158,12 +158,12 @@ function econ(r,b){return b?(r/(b/6)).toFixed(2):'0.00'}
 
 function render(){try{renderInner()}catch(e){console.error(e);view='new';curId=null;try{renderInner()}catch(_){}}}
 function renderInner(){
-  const bare=['score','board','opening','bowler','wicket'].includes(view);
+  const bare=['score','board','opening','bowler','wicket','teamDetail','addPlayer'].includes(view);
   document.querySelector('header').style.display=bare?'none':'flex';
   $('#nav').style.display=bare?'none':'flex';
   const nav=[['new',`<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M20.6 3.4c-.4-.4-1-.4-1.4 0l-8.2 8.2c-.9-.4-2-.2-2.7.5L3 17.4c-.8.8-.8 2 0 2.8l.8.8c.8.8 2 .8 2.8 0l5.3-5.3c.7-.7.9-1.8.5-2.7l8.2-8.2c.4-.4.4-1 0-1.4zM5.5 18.5c-.3 0-.5-.2-.5-.5s.2-.5.5-.5.5.2.5.5-.2.5-.5.5z"/><circle cx="19" cy="17" r="3.2"/></svg>`,'New Match'],['teams',`<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5C15 14.17 10.33 13 8 13zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>`,'Teams'],['matches',`<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M13 3a9 9 0 0 0-9 9H1l4 4 4-4H6a7 7 0 1 1 7 7 7 7 0 0 1-7-7H4a9 9 0 1 0 9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>`,'History']];
   $('#nav').innerHTML=nav.map(([v,ic,t])=>`<button class="${view===v||(view==='score'&&v==='matches')?'on':''}" onclick="go('${v}')"><span class="ic">${ic}</span>${t}</button>`).join('');
-  if(view==='matches')vMatches();else if(view==='new')vNew();else if(view==='teams')vTeams();else if(view==='settings')vSettings();else if(view==='adv')vAdv();else if(view==='opening')vOpening();else if(view==='bowler')vChooseBowler();else if(view==='wicket')vWicket();else if(view==='board')vBoard();else if(view==='stats')vStats();else vScore();
+  if(view==='matches')vMatches();else if(view==='new')vNew();else if(view==='teams')vTeams();else if(view==='settings')vSettings();else if(view==='adv')vAdv();else if(view==='opening')vOpening();else if(view==='bowler')vChooseBowler();else if(view==='wicket')vWicket();else if(view==='teamDetail')vTeamDetail();else if(view==='addPlayer')vAddPlayer();else if(view==='board')vBoard();else if(view==='stats')vStats();else vScore();
   window.scrollTo(0,0);
 }
 function go(v){view=v;render()}
@@ -299,32 +299,68 @@ function initials(name){return name.split(/\s+/).map(w=>w[0]).join('').slice(0,2
 function vTeams(){
   $('#app').innerHTML=(DB.teams.length?DB.teams.map((t,i)=>{
     const r=teamRecord(t.name);
-    return `<div class="teamcard"><div class="avatar">${esc(initials(t.name))}</div>
+    return `<div class="teamcard" onclick="teamIdx=${i};view='teamDetail';render()" style="cursor:pointer"><div class="avatar">${esc(initials(t.name))}</div>
     <div style="flex:1"><div class="nm">${esc(t.name)}</div>
-    <div class="st">Matches:<b>${r.played}</b>Won:<b>${r.won}</b>Lost:<b>${r.lost}</b></div>
-    ${t.players.length?`<div class="muted">${t.players.length} players</div>`:''}</div>
-    <button class="iconbtn" onclick="editTeam(${i})">✏️</button>
-    <button class="iconbtn" onclick="delTeam(${i})">🗑️</button></div>`;
+    <div class="st">Matches:<b>${r.played}</b>Won:<b>${r.won}</b>Lost:<b>${r.lost}</b></div></div>
+    <button class="iconbtn" onclick="event.stopPropagation();editTeam(${i})">✏️</button>
+    <button class="iconbtn" onclick="event.stopPropagation();delTeam(${i})">🗑️</button></div>`;
   }).join(''):'<div class="empty">No saved teams yet.<br>+ button দিয়ে team add করো।</div>')
-  +`<button class="fab" onclick="addTeamForm()">+</button>`;
+  +`<button class="fab" onclick="createTeamDialog()">+</button>`;
 }
-function addTeamForm(editIdx){
-  const t=editIdx!=null?DB.teams[editIdx]:{name:'',players:[]};
-  modal(`<h3>${editIdx!=null?'Edit Team':'Add Team'}</h3>
-  <input id="newTeam" class="uinput" placeholder="Team name" value="${esc(t.name)}">
-  <label>Players (one per line)</label><textarea id="newPlayers" rows="5" placeholder="Player names…">${esc(t.players.join('\n'))}</textarea>
-  <button class="btn" onclick="saveTeam(${editIdx!=null?editIdx:'null'})">Save Team</button>
-  <button class="btn alt" onclick="closeModal()">Cancel</button>`);
+function createTeamDialog(editIdx){
+  const t=editIdx!=null?DB.teams[editIdx]:null;
+  modal(`<h3 style="color:#212121;font-size:20px">${t?'Edit team':'Create team'}</h3>
+  <input id="newTeam" class="uinput" placeholder="Enter team name" value="${t?esc(t.name):''}" style="border-bottom:2px solid #3d7a33">
+  <div style="display:flex;justify-content:flex-end;gap:34px;margin-top:26px">
+    <button onclick="closeModal()" style="background:none;border:0;color:#3d7a33;font-size:15px;font-weight:600;cursor:pointer">CANCEL</button>
+    <button onclick="saveTeamName(${editIdx!=null?editIdx:'null'})" style="background:none;border:0;color:#3d7a33;font-size:15px;font-weight:600;cursor:pointer">OK</button>
+  </div>`);
+  setTimeout(()=>document.getElementById('newTeam').focus(),50);
 }
-function editTeam(i){addTeamForm(i)}
-function saveTeam(idx){
-  const name=$('#newTeam').value.trim();if(!name)return alert('Team name dao');
-  const players=$('#newPlayers').value.split('\n').map(s=>s.trim()).filter(Boolean);
-  if(idx!=null)DB.teams[idx]={name,players};
-  else{const ex=DB.teams.find(t=>t.name.toLowerCase()===name.toLowerCase());if(ex)ex.players=players;else DB.teams.push({name,players})}
+function saveTeamName(idx){
+  const name=document.getElementById('newTeam').value.trim();if(!name)return;
+  if(idx!=null)DB.teams[idx].name=name;
+  else if(!DB.teams.find(t=>t.name.toLowerCase()===name.toLowerCase()))
+    DB.teams.push({id:Date.now().toString(36),name,players:[]});
   save();closeModal();render();
 }
+function editTeam(i){createTeamDialog(i)}
 function delTeam(i){if(!confirm('Delete this team?'))return;DB.teams.splice(i,1);save();render()}
+function vTeamDetail(){
+  const t=DB.teams[teamIdx];if(!t){view='teams';return render()}
+  $('#app').innerHTML=`<div class="mhead"><div class="row1"><button class="ic" onclick="view='teams';render()">←</button><span class="ttl">${esc(t.name)}</span></div></div>`
+  +(t.players.length?t.players.map((pl,i)=>`<div class="teamcard" style="margin-bottom:12px">
+    <span style="display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:#3d7a33;color:#fff;font-size:26px;flex:none">👤</span>
+    <div style="flex:1;font-size:16px">${esc(pl)}</div>
+    <button class="iconbtn" onclick="playerEditIdx=${i};view='addPlayer';render()">✏️</button>
+    <button class="iconbtn" onclick="delPlayer(${i})">🗑️</button>
+    <button class="iconbtn" onclick="movePlayer(${i})" title="Move up">☰</button></div>`).join('')
+    :'<div class="empty">No players yet.<br>নিচের button দিয়ে player add করো।</div>')
+  +`<button class="fab" onclick="playerEditIdx=null;view='addPlayer';render()" style="font-size:24px">👤+</button>`;
+}
+function delPlayer(i){const t=DB.teams[teamIdx];if(!confirm('Delete this player?'))return;t.players.splice(i,1);save();render()}
+function movePlayer(i){const t=DB.teams[teamIdx];if(i===0)return;[t.players[i-1],t.players[i]]=[t.players[i],t.players[i-1]];save();render()}
+function vAddPlayer(){
+  const t=DB.teams[teamIdx];if(!t){view='teams';return render()}
+  const cur=playerEditIdx!=null?t.players[playerEditIdx]:'';
+  $('#app').innerHTML=`<div class="mhead"><div class="row1"><button class="ic" onclick="view='teamDetail';render()">✕</button><span class="ttl" style="flex:1">Add Player</span><button onclick="savePlayer()" style="background:none;border:0;color:#fff;font-size:15px;font-weight:600;cursor:pointer">SAVE</button></div></div>
+  <div style="display:flex;justify-content:center;margin:26px 0 34px">
+    <label style="display:flex;align-items:center;justify-content:center;width:120px;height:120px;border-radius:50%;background:#3d7a33;border:5px solid #cfd8dc;color:#fff;font-size:40px;cursor:pointer">📷<input type="file" accept="image/*" style="display:none" onchange="playerPhoto(this)"></label>
+  </div>
+  <input id="playerName" class="uinput" placeholder="Enter player name" value="${esc(cur)}" style="border-bottom:2px solid #3d7a33">`;
+  setTimeout(()=>document.getElementById('playerName').focus(),50);
+}
+function playerPhoto(input){
+  const f=input.files[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>{window._playerPhoto=r.result;alert('Photo selected')};r.readAsDataURL(f);
+}
+function savePlayer(){
+  const t=DB.teams[teamIdx],name=document.getElementById('playerName').value.trim();
+  if(!name){document.getElementById('playerName').focus();return}
+  if(playerEditIdx!=null)t.players[playerEditIdx]=name;
+  else if(!t.players.includes(name))t.players.push(name);
+  save();view='teamDetail';render();
+}
 function useTeam(i){
   const t=DB.teams[i];
   if(!window._host){window._host=t.name;window._pA=t.players.join('\n')}
