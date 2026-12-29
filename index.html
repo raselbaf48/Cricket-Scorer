@@ -1027,7 +1027,9 @@ function vEditMatch(){
       bt.players.forEach(p=>{if(!x.bowlers.some(b=>b.name===p))x.bowlers.push({name:p,balls:0,maidens:0,runs:0,wickets:0})})}
   });
   const num=(id,v)=>`<input id="${id}" type="number" min="0" value="${v}" oninput="autoEdit()" style="width:40px;padding:7px 1px;border:1px solid #bdbdbd;border-radius:6px;font-size:15px;text-align:center">`;
-  let html=`<div class="backbar"><button onclick="view='matches';render()">←</button>Edit Match</div>`;
+  let html=`<div class="backbar"><button onclick="view='matches';render()">←</button>Edit Match</div>
+  <div class="card" style="display:flex;gap:10px;align-items:center"><span>Players per team</span>
+  <input id="em-ppt" type="number" min="2" value="${m.playersPerTeam||11}" style="width:70px;padding:9px;border:1px solid #bdbdbd;border-radius:6px;text-align:center"></div>`;
   m.innings.forEach((x,ii)=>{
     html+=`<div class="teambar" style="border-radius:8px 8px 0 0"><span>${esc(x.battingTeam)}</span><span id="em-head-${ii}">${x.score}-${x.wickets} (${oversFmt(x.balls)})</span></div>
     <div class="card" style="border-radius:0 0 8px 8px">
@@ -1138,6 +1140,7 @@ function saveEditMatch(resume){
       if(nxt>=0){x.nonStriker=nxt;x.batters[nxt].batted=true}
     }
   });
+  const ppt=document.getElementById('em-ppt');if(ppt)m.playersPerTeam=parseInt(ppt.value)||m.playersPerTeam;
   if(m.status==='done'&&resume)m.status='live';
   save();
   if(resume){view='score'}else{view='matches'}
@@ -1282,10 +1285,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798682719 -->
+<!-- build 1798682780 -->
 <script>
 (function(){
-  var BUILD='1798682719';
+  var BUILD='1798682780';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
