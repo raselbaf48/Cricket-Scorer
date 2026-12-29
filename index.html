@@ -330,13 +330,13 @@ function vTeamDetail(){
   const t=DB.teams[teamIdx];if(!t){view='teams';return render()}
   $('#app').innerHTML=`<div class="mhead"><div class="row1"><button class="ic" onclick="view='teams';render()">←</button><span class="ttl">${esc(t.name)}</span></div></div>`
   +(t.players.length?t.players.map((pl,i)=>`<div class="teamcard" style="margin-bottom:12px">
-    <span style="display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:#3d7a33;color:#fff;font-size:26px;flex:none">👤</span>
+    <span style="display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:#3d7a33;color:#fff;flex:none"><svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></span>
     <div style="flex:1;font-size:16px">${esc(pl)}</div>
-    <button class="iconbtn" onclick="playerEditIdx=${i};view='addPlayer';render()">✏️</button>
-    <button class="iconbtn" onclick="delPlayer(${i})">🗑️</button>
+    <button class="iconbtn" onclick="playerEditIdx=${i};view='addPlayer';render()" style="color:#616161">✎</button>
+    <button class="iconbtn" onclick="delPlayer(${i})" style="color:#616161">🗑</button>
     <button class="iconbtn" onclick="movePlayer(${i})" title="Move up">☰</button></div>`).join('')
     :'<div class="empty">No players yet.<br>নিচের button দিয়ে player add করো।</div>')
-  +`<button class="fab" onclick="playerEditIdx=null;view='addPlayer';render()" style="font-size:24px">👤+</button>`;
+  +`<button class="fab" onclick="playerEditIdx=null;view='addPlayer';render()" ><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></button>`;
 }
 function delPlayer(i){const t=DB.teams[teamIdx];if(!confirm('Delete this player?'))return;t.players.splice(i,1);save();render()}
 function movePlayer(i){const t=DB.teams[teamIdx];if(i===0)return;[t.players[i-1],t.players[i]]=[t.players[i],t.players[i-1]];save();render()}
@@ -382,7 +382,7 @@ function newInnings(batTeam,bowlTeam,players){
 function ensureTeam(name,players){
   let t=DB.teams.find(x=>x.name.toLowerCase()===name.toLowerCase());
   if(!t){t={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,players:[]};DB.teams.push(t)}
-  (players||[]).forEach(p=>{if(p&&!t.players.includes(p))t.players.push(p)});
+  (players||[]).forEach(p=>{if(p&&!/Player \d+$/.test(p)&&!t.players.includes(p))t.players.push(p)});
   return t;
 }
 function startMatch(){
@@ -914,10 +914,10 @@ render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798563978 -->
+<!-- build 1798564882 -->
 <script>
 (function(){
-  var BUILD='1798563978';
+  var BUILD='1798564882';
   fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
     var m=t.match(/<!-- build (\d+) -->/);
     if(m&&m[1]!==BUILD&&!location.search.includes('v='+m[1]))
