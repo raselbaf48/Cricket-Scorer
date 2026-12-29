@@ -585,7 +585,12 @@ function playerPhoto(input){
 function savePlayer(){
   const t=DB.teams[teamIdx],name=document.getElementById('playerName').value.trim();
   if(!name){document.getElementById('playerName').focus();return}
-  if(playerEditIdx!=null)t.players[playerEditIdx]=name;
+  if(playerEditIdx!=null){const old=t.players[playerEditIdx];t.players[playerEditIdx]=name;
+    // renameEverywhere
+    if(old!==name)DB.matches.forEach(m=>m.innings.forEach(x=>{
+      x.batters.forEach(b=>{if(b.name===old)b.name=name});
+      x.bowlers.forEach(b=>{if(b.name===old)b.name=name});
+    }));}
   if(window._playerPhoto){t.photos=t.photos||{};t.photos[name]=window._playerPhoto;window._playerPhoto=null}
   else if(!t.players.includes(name))t.players.push(name);
   save();view='teamDetail';render();
@@ -1215,10 +1220,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798680444 -->
+<!-- build 1798680604 -->
 <script>
 (function(){
-  var BUILD='1798680444';
+  var BUILD='1798680604';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
