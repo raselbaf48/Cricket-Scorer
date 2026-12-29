@@ -485,14 +485,14 @@ function initDrag(){
 function vTeamDetail(){
   const t=DB.teams[teamIdx];if(!t){view='teams';return render()}
   $('#app').innerHTML=`<div class="mhead"><div class="row1"><button class="ic" onclick="view='teams';render()">←</button><span class="ttl">${esc(t.name)}</span></div></div>`
-  +'<div id="memberList" style="overflow-y:auto;max-height:calc(100dvh - 170px);padding-bottom:90px">'+(t.players.length?t.players.map((pl,i)=>`<div class="teamcard" style="margin-bottom:12px">
-    <span style="display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:#3d7a33;color:#fff;flex:none"><svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></span>
+  +'<div id="memberList" style="overflow-y:auto;max-height:calc(100dvh - 170px);padding-bottom:90px">'+(t.players.length?t.players.map((pl,i)=>`<div class="teamcard" style="margin-bottom:12px;cursor:pointer" onclick="openStats(${i})">
+    <span style="display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:#3d7a33;color:#fff;flex:none;overflow:hidden">${t.photos&&t.photos[pl]?`<img src="${t.photos[pl]}" style="width:100%;height:100%;object-fit:cover">`:''}<svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></span>
     <div style="flex:1;font-size:16px">${esc(pl)}</div>
-    <button class="iconbtn" onclick="event.stopPropagation();playerEditIdx=${i};view='addPlayer';render()" style="color:#616161">✎</button>
-    <button class="iconbtn" onclick="event.stopPropagation();delPlayer(${i})" style="color:#616161">🗑</button>
+    <button class="iconbtn" onclick="event.stopPropagation();playerEditIdx=${i};window._playerPhoto=(DB.teams[teamIdx].photos||{})[DB.teams[teamIdx].players[${i}]]||null;view='addPlayer';render()" ><svg width="22" height="22" viewBox="0 0 24 24" fill="#616161"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button>
+    <button class="iconbtn" onclick="event.stopPropagation();delPlayer(${i})" ><svg width="22" height="22" viewBox="0 0 24 24" fill="#616161"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button>
     <span class="draghandle" data-idx="${i}" style="font-size:20px;color:#616161;padding:8px;cursor:grab;touch-action:none" onclick="event.stopPropagation()">☰</span></div>`).join('')
     :'<div class="empty">No players yet.<br>নিচের button দিয়ে player add করো।</div>')+'</div>'
-  +`<button class="fab" onclick="playerEditIdx=null;view='addPlayer';render()" ><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></button>`;
+  +`<button class="fab" onclick="playerEditIdx=null;window._playerPhoto=null;view='addPlayer';render()" ><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></button>`;
   initDrag();
 }
 function delPlayer(i){const t=DB.teams[teamIdx];confirmPopup('Delete this player?',()=>{t.players.splice(i,1);save();render()})}
@@ -500,21 +500,30 @@ function movePlayer(i){const t=DB.teams[teamIdx];if(i===0)return;[t.players[i-1]
 function vAddPlayer(){
   const t=DB.teams[teamIdx];if(!t){view='teams';return render()}
   const cur=playerEditIdx!=null?t.players[playerEditIdx]:'';
-  $('#app').innerHTML=`<div class="mhead"><div class="row1"><button class="ic" onclick="view='teamDetail';render()">✕</button><span class="ttl" style="flex:1">Add Player</span><button onclick="savePlayer()" style="background:none;border:0;color:#fff;font-size:15px;font-weight:600;cursor:pointer">SAVE</button></div></div>
+  $('#app').innerHTML=`<div class="mhead"><div class="row1"><button class="ic" onclick="view='teamDetail';render()">✕</button><span class="ttl" style="flex:1">${playerEditIdx!=null?'Update Player':'Add Player'}</span><button onclick="savePlayer()" style="background:none;border:0;color:#fff;font-size:15px;font-weight:600;cursor:pointer">SAVE</button></div></div>
   <div style="display:flex;justify-content:center;margin:26px 0 34px">
-    <label style="display:flex;align-items:center;justify-content:center;width:120px;height:120px;border-radius:50%;background:#3d7a33;border:5px solid #cfd8dc;color:#fff;font-size:40px;cursor:pointer">📷<input type="file" accept="image/*" style="display:none" onchange="playerPhoto(this)"></label>
+    <button onclick="changePhotoDialog()" style="display:flex;align-items:center;justify-content:center;width:120px;height:120px;border-radius:50%;background:#3d7a33;border:5px solid #cfd8dc;cursor:pointer;overflow:hidden;padding:0">${window._playerPhoto?`<img src="${window._playerPhoto}" style="width:100%;height:100%;object-fit:cover">`:'<svg width="44" height="44" viewBox="0 0 24 24" fill="#fff"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 2 7.17 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3.17L15 2H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"/></svg>'}</button>
+    <input id="photoCam" type="file" accept="image/*" capture="environment" style="display:none" onchange="playerPhoto(this)">
+    <input id="photoGal" type="file" accept="image/*" style="display:none" onchange="playerPhoto(this)">
   </div>
   <input id="playerName" class="uinput" placeholder="Enter player name" value="${esc(cur)}" style="border-bottom:2px solid #3d7a33">`;
   setTimeout(()=>document.getElementById('playerName').focus(),50);
 }
+function changePhotoDialog(){
+  modal(`<h3 style="color:#212121;font-size:20px">Change photo</h3>
+  <button onclick="closeModal();document.getElementById('photoCam').click()" style="display:block;width:100%;text-align:left;background:none;border:0;font-size:16px;padding:18px 0;cursor:pointer">Take photo</button>
+  <button onclick="closeModal();document.getElementById('photoGal').click()" style="display:block;width:100%;text-align:left;background:none;border:0;font-size:16px;padding:18px 0;cursor:pointer">Choose photo</button>
+  <div style="display:flex;justify-content:flex-end;margin-top:10px"><button onclick="closeModal()" style="background:none;border:0;color:#3d7a33;font-size:15px;font-weight:600;cursor:pointer">CANCEL</button></div>`);
+}
 function playerPhoto(input){
   const f=input.files[0];if(!f)return;
-  const r=new FileReader();r.onload=()=>{window._playerPhoto=r.result;alert('Photo selected')};r.readAsDataURL(f);
+  const r=new FileReader();r.onload=()=>{window._playerPhoto=r.result;render()};r.readAsDataURL(f);
 }
 function savePlayer(){
   const t=DB.teams[teamIdx],name=document.getElementById('playerName').value.trim();
   if(!name){document.getElementById('playerName').focus();return}
   if(playerEditIdx!=null)t.players[playerEditIdx]=name;
+  if(window._playerPhoto){t.photos=t.photos||{};t.photos[name]=window._playerPhoto;window._playerPhoto=null}
   else if(!t.players.includes(name))t.players.push(name);
   save();view='teamDetail';render();
 }
@@ -1069,10 +1078,10 @@ render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798670751 -->
+<!-- build 1798671332 -->
 <script>
 (function(){
-  var BUILD='1798670751';
+  var BUILD='1798671332';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
