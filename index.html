@@ -160,7 +160,7 @@ main{padding-top:10px}
 <script>
 const KEY='cricketScorer.v1';
 let DB=JSON.parse(localStorage.getItem(KEY)||'{"matches":[],"teams":[]}');if(!DB.teams)DB.teams=[];
-let view='new', curId=null, tossWinner='A', optChoice='bat', advOpen=false, fmt='T20';
+let view='new', curId=null, tossWinner='A', optChoice='bat', advOpen=false, fmt='';window._ov='';
 let extraSel=null, boardTab='sb', pendingMatch=null, wkKind='Bowled', wkCrossed=false, wkRuns=0, teamIdx=null, playerEditIdx=null, statsName='', statsTab='Batting', wkOpen=false;
 let SET=JSON.parse(localStorage.getItem('cricketScorer.set')||'{"pp":11,"nb":true,"nbRe":true,"nbRun":1,"wd":true,"wdRe":true,"wdRun":1}');
 function saveSet(){localStorage.setItem('cricketScorer.set',JSON.stringify(SET))}
@@ -1098,10 +1098,10 @@ render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798677147 -->
+<!-- build 1798677206 -->
 <script>
 (function(){
-  var BUILD='1798677147';
+  var BUILD='1798677206';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
