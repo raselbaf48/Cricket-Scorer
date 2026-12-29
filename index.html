@@ -952,7 +952,7 @@ function deleteMatch(){
 }
 function matchHead(m,extra){
   return `<div class="mhead"><div class="row1">
-  <button class="ic" onclick="matchBack()">←</button>
+  <button class="ic" onclick="view='matches';render()">←</button>
   <span class="ttl">${esc(m.teamA)} v/s ${esc(m.teamB)}</span>
   <button class="ic" onclick="boardTab='overs';view='board';render()" title="Overs">📈</button>
   ${extra||''}</div></div>`;
@@ -1010,7 +1010,7 @@ function vBoard(){
 function editMatch(id){curId=id;view='editMatch';render()}
 function vEditMatch(){
   const m=cur();if(!m){view='matches';return render()}
-  const num=(id,v)=>`<input id="${id}" type="number" min="0" value="${v}" style="width:64px;padding:8px;border:1px solid #bdbdbd;border-radius:6px;font-size:15px">`;
+  const num=(id,v)=>`<input id="${id}" type="number" min="0" value="${v}" oninput="autoEdit()" style="width:64px;padding:8px;border:1px solid #bdbdbd;border-radius:6px;font-size:15px">`;
   let html=`<div class="backbar"><button onclick="view='matches';render()">←</button>Edit Match</div>`;
   m.innings.forEach((x,ii)=>{
     html+=`<div class="sec">${['1st','2nd','3rd','4th'][ii]} Innings — ${esc(x.battingTeam)}</div><div class="card">
@@ -1035,6 +1035,18 @@ function vEditMatch(){
   html+=`<button class="btn" onclick="saveEditMatch(false)" style="padding:16px;border-radius:8px">Save</button>
   <button class="btn" onclick="saveEditMatch(true)" style="padding:16px;border-radius:8px">Save &amp; Resume</button>`;
   $('#app').innerHTML=html;
+}
+function autoEdit(){
+  const m=cur();if(!m)return;
+  const val=id=>{const e=document.getElementById(id);return e?parseInt(e.value)||0:0};
+  m.innings.forEach((x,ii)=>{
+    let runs=0,outs=0;
+    x.batters.forEach((b,bi)=>{runs+=val('em-br-'+ii+'-'+bi);
+      const how=document.getElementById('em-bh-'+ii+'-'+bi);if(how&&how.value.trim())outs++});
+    const ex=val('em-xb-'+ii)+val('em-xl-'+ii)+val('em-xw-'+ii)+val('em-xn-'+ii)+val('em-xp-'+ii);
+    const s=document.getElementById('em-score-'+ii);if(s)s.value=runs+ex;
+    const w=document.getElementById('em-wk-'+ii);if(w)w.value=outs;
+  });
 }
 function saveEditMatch(resume){
   const m=cur();const val=id=>{const e=document.getElementById(id);return e?parseInt(e.value)||0:0};
@@ -1196,10 +1208,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798679989 -->
+<!-- build 1798680379 -->
 <script>
 (function(){
-  var BUILD='1798679989';
+  var BUILD='1798680379';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
