@@ -238,11 +238,11 @@ function vNew(){
   <div class="card"><div class="fmtrow">
     ${['T10','T20','ODI','Test'].map(f=>`<button class="${fmt===f?'on':''}" onclick="setFmt('${f}')">${f}</button>`).join('')}
   </div></div>
+  ${fmt==='Test'?`<div class="sec">No of Days</div>
+  <div class="card"><input id="days" class="uinput" type="number" min="1" max="10" value="${window._days||5}" oninput="window._days=this.value"></div>`:''}
   <div class="sec">${fmt==='Test'?'Overs per day':'Overs per innings'}</div>
   <div class="card"><input id="ov" class="uinput" type="number" min="1" max="200" value="${ov}" oninput="window._ov=this.value;if(fmt==='Test'){window._sess=Math.round(this.value/3)||'';const s=document.getElementById('sess');if(s)s.value=window._sess}"></div>
-  ${fmt==='Test'?`<div class="sec">No of Days</div>
-  <div class="card"><input id="days" class="uinput" type="number" min="1" max="10" value="${window._days||5}" oninput="window._days=this.value"></div>
-  <div class="sec">Overs per session</div>
+  ${fmt==='Test'?`<div class="sec">Overs per session</div>
   <div class="card"><input id="sess" class="uinput" type="number" min="1" max="100" value="${window._sess||30}" oninput="window._sess=this.value"></div>
   <div class="sec">No of Innings</div>
   <div class="card"><input id="noInn" class="uinput" type="number" min="1" max="4" value="${window._noInn||4}" oninput="window._noInn=this.value"></div>`:''}
@@ -1023,10 +1023,10 @@ render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798668960 -->
+<!-- build 1798669224 -->
 <script>
 (function(){
-  var BUILD='1798668960';
+  var BUILD='1798669224';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
