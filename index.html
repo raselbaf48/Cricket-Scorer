@@ -592,12 +592,12 @@ function addPenalty(){
   i.extras.p=(i.extras.p||0)+5;i.score+=5;i.overRuns+=5;
   closeModal();afterBall(m,i,false);
 }
-function moreRuns(){
+function moreRuns(){const m0=cur();if(m0&&inn(m0).pendingBowler){view='bowler';render();return}
   modal(`<h3>More runs</h3><div class="circ">`+
     [7,8,9,10].map(r=>`<button onclick="closeModal();tapRun(${r})">${r}</button>`).join('')+
     `</div><button class="btn alt" onclick="closeModal()">Cancel</button>`);
 }
-function tapRun(r){
+function tapRun(r){const m0=cur();if(m0&&inn(m0).pendingBowler){view='bowler';render();return}
   const sel=extraSel;extraSel=null;
   if(sel==='wk'){wkRuns=r;wkKind=r>0?'Run out striker':'Bowled';view='wicket';render();return}
   if(sel){ball(sel,r);return}
@@ -799,7 +799,7 @@ function afterBall(m,i,legal,forceDone){
     const bowl=i.bowlers[i.bowler];
     if(i.overRuns===0&&bowl)bowl.maidens=(bowl.maidens||0)+1;
     i.overHistory.push({over:i.balls/6,bowler:bowl?bowl.name:'',balls:[...i.thisOver],runs:i.overRuns,score:i.score,wickets:i.wickets});
-    i.overRuns=0;swapStrike(i);i.thisOver=[];save();view='bowler';render();return}
+    i.overRuns=0;swapStrike(i);i.thisOver=[];i.pendingBowler=true;save();view='bowler';render();return}
   save();render();
 }
 function finishInnings(m,i){
@@ -923,8 +923,8 @@ function vScore(){
     </div><div class="chkrow" style="margin-top:10px">
       ${chk('wk','Wicket')}
       <span style="flex:1"></span>
-      <button class="gbtn" style="width:auto;padding:15px 26px" onclick="retire()">Retire</button>
-      <button class="gbtn" style="width:auto;padding:15px 18px" onclick="swapStrike(inn(cur()));save();render()">Swap Batsman</button>
+      <button class="gbtn" style="width:auto;padding:15px 26px${i.pendingBowler?";background:#bdbdbd":''}" onclick="retire()">Retire</button>
+      <button class="gbtn" style="width:auto;padding:15px 18px${i.pendingBowler?";background:#bdbdbd":''}" onclick="swapStrike(inn(cur()));save();render()">Swap Batsman</button>
     </div></div>
     <div class="scoregrid">
       <div class="left card" style="margin:0">
@@ -1019,10 +1019,10 @@ render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798667985 -->
+<!-- build 1798668154 -->
 <script>
 (function(){
-  var BUILD='1798667985';
+  var BUILD='1798668154';
   fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
     var m=t.match(/<!-- build (\d+) -->/);
     if(m&&m[1]!==BUILD&&!location.search.includes('v='+m[1]))
