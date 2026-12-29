@@ -185,7 +185,7 @@ function showSuggest(input){
   }));
 }
 function hideSuggest(){const d=document.getElementById('suggestBox');if(d)d.remove()}
-document.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('uinput'))showSuggest(e.target)});
+document.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('uinput')){showSuggest(e.target);setTimeout(()=>e.target.scrollIntoView({block:'center',behavior:'smooth'}),350)}});
 document.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.contains('uinput'))showSuggest(e.target)});
 document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('uinput'))showSuggest(e.target)});
 document.addEventListener('focusout',()=>setTimeout(hideSuggest,200));
@@ -449,7 +449,7 @@ function vPlayerStats(){
     Bowling:[['Matches',s.matches],['Innings',s.bowlInn],['Overs',oversFmt(s.bowlBalls)],['Maidens',s.maidens],['Wickets',s.wickets],['Runs',s.bowlRuns],['B. Bowling',s.bestBowl],['Eco. Rate',eco],['Strike Rate',bsr],['Average',bavg],['Wides',0],['No Balls',0],['Dots balls',0],['4 Wickets',s.fourW],['5 Wickets',s.fiveW]],
     Fielding:[['Matches',s.matches],['Catches',s.catches],['Stumpings',s.stumpings],['Run Outs',s.runOuts]]
   }[statsTab];
-  $('#app').innerHTML=`<div style="background:linear-gradient(#558b2f,#1b3a17);margin:-16px -12px 0;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 0;color:#fff">
+  $('#app').innerHTML=`<div style="background:linear-gradient(#558b2f,#1b3a17);margin:-16px -12px 0;padding:calc(46px + env(safe-area-inset-top,0px)) 16px 0;color:#fff">
     <button onclick="view='teamDetail';render()" style="background:none;border:0;color:#fff;font-size:26px;cursor:pointer;padding:0">←</button>
     <div style="text-align:center;padding:18px 0 6px">
       <svg width="120" height="120" viewBox="0 0 24 24" fill="#bdbdbd"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
@@ -1087,10 +1087,10 @@ render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798671416 -->
+<!-- build 1798672114 -->
 <script>
 (function(){
-  var BUILD='1798671416';
+  var BUILD='1798672114';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
