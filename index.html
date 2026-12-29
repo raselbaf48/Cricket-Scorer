@@ -194,8 +194,7 @@ window.addEventListener('popstate',()=>{
     clearTimeout(backTimer);backTimer=setTimeout(()=>backCount=0,2000);
   }else{
     backCount=0;
-    confirmPopup('Exit Cricket Scorer?',()=>{history.go(-2);setTimeout(()=>window.close(),100)});
-    const btn=document.querySelector('#sheet button:last-child');if(btn)btn.textContent='EXIT';
+    confirmPopup('Exit Cricket Scorer?',()=>{history.go(-2);setTimeout(()=>window.close(),100)},'EXIT');
   }
 });
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -455,12 +454,12 @@ function vPlayerStats(){
   </div>`;
 }
 function openStats(i){statsName=DB.teams[teamIdx].players[i];statsTab='Batting';view='playerStats';render()}
-function confirmPopup(msg,onYes){
+function confirmPopup(msg,onYes,label){
   window._confirmYes=onYes;
   modal(`<h3 style="color:#212121;font-size:19px">${msg}</h3>
   <div style="display:flex;justify-content:flex-end;gap:34px;margin-top:26px">
     <button onclick="closeModal()" style="background:none;border:0;color:#3d7a33;font-size:15px;font-weight:600;cursor:pointer">CANCEL</button>
-    <button onclick="closeModal();window._confirmYes()" style="background:none;border:0;color:#c62828;font-size:15px;font-weight:600;cursor:pointer">DELETE</button>
+    <button onclick="closeModal();window._confirmYes()" style="background:none;border:0;color:#c62828;font-size:15px;font-weight:600;cursor:pointer">${label||'DELETE'}</button>
   </div>`);
 }
 function initDrag(){
@@ -779,7 +778,7 @@ function setBowler(idx){
 function snapshot(i){i.history.push(JSON.stringify({...i,history:undefined}));if(i.history.length>300)i.history.shift()}
 function undo(){
   const m=cur(),i=inn(m);if(!i.history.length)return;
-  if(!window._undoOk){confirmPopup('Undo last ball?',()=>{window._undoOk=true;undo();window._undoOk=false});return}
+  if(!window._undoOk){confirmPopup('Undo last ball?',()=>{window._undoOk=true;undo();window._undoOk=false},'UNDO');return}
   const h=i.history;Object.assign(i,JSON.parse(h.pop()));i.history=h;
   if(m.status==='done'){m.status='live';m.result='';m.winner=''}
   save();render();
@@ -1070,10 +1069,10 @@ render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798670718 -->
+<!-- build 1798670751 -->
 <script>
 (function(){
-  var BUILD='1798670718';
+  var BUILD='1798670751';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
