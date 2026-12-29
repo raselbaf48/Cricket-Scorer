@@ -134,6 +134,9 @@ nav button .ic{line-height:1}
 body.native header{padding-top:calc(16px + 30px)}
 body.native .mhead{padding-top:calc(18px + 30px)}
 body.native .backbar{padding-top:calc(16px + 30px)}
+
+body.fixedwin{overflow:hidden;height:100dvh}
+body.fixedwin #app{height:100dvh;overflow:hidden}
 </style></head><body>
 <header><h1><b>Cricket</b> <span style="font-weight:300">scorer</span></h1><div class="hicons"><span onclick="go('matches')" style="cursor:pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5S10.5 3.17 10.5 4v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg></span><span onclick="go('settings')" style="cursor:pointer"><svg width="25" height="25" viewBox="0 0 24 24" fill="#fff"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></span></div></header>
 <main id="app"></main>
@@ -144,7 +147,7 @@ body.native .backbar{padding-top:calc(16px + 30px)}
 const KEY='cricketScorer.v1';
 let DB=JSON.parse(localStorage.getItem(KEY)||'{"matches":[],"teams":[]}');if(!DB.teams)DB.teams=[];
 let view='new', curId=null, tossWinner='A', optChoice='bat', advOpen=false, fmt='T20';
-let extraSel=null, boardTab='sb', pendingMatch=null, wkKind='Bowled', wkCrossed=false, wkRuns=0, teamIdx=null, playerEditIdx=null;
+let extraSel=null, boardTab='sb', pendingMatch=null, wkKind='Bowled', wkCrossed=false, wkRuns=0, teamIdx=null, playerEditIdx=null, statsName='', statsTab='Batting';
 let SET=JSON.parse(localStorage.getItem('cricketScorer.set')||'{"pp":11,"nb":true,"nbRe":true,"nbRun":1,"wd":true,"wdRe":true,"wdRun":1}');
 function saveSet(){localStorage.setItem('cricketScorer.set',JSON.stringify(SET))}
 const $=s=>document.querySelector(s);
@@ -157,13 +160,13 @@ function sr(r,b){return b?(r/b*100).toFixed(1):'0.0'}
 function econ(r,b){return b?(r/(b/6)).toFixed(2):'0.00'}
 
 function render(){try{renderInner()}catch(e){console.error(e);view='new';curId=null;try{renderInner()}catch(_){}}}
-function renderInner(){
-  const bare=['score','board','opening','bowler','wicket','teamDetail','addPlayer'].includes(view);
+function renderInner(){document.body.classList.toggle('fixedwin',view==='score');
+  const bare=['score','board','opening','bowler','wicket','teamDetail','addPlayer','playerStats'].includes(view);
   document.querySelector('header').style.display=bare?'none':'flex';
   $('#nav').style.display=bare?'none':'flex';
   const nav=[['new',`<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M20.6 3.4c-.4-.4-1-.4-1.4 0l-8.2 8.2c-.9-.4-2-.2-2.7.5L3 17.4c-.8.8-.8 2 0 2.8l.8.8c.8.8 2 .8 2.8 0l5.3-5.3c.7-.7.9-1.8.5-2.7l8.2-8.2c.4-.4.4-1 0-1.4zM5.5 18.5c-.3 0-.5-.2-.5-.5s.2-.5.5-.5.5.2.5.5-.2.5-.5.5z"/><circle cx="19" cy="17" r="3.2"/></svg>`,'New Match'],['teams',`<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5C15 14.17 10.33 13 8 13zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>`,'Teams'],['matches',`<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M13 3a9 9 0 0 0-9 9H1l4 4 4-4H6a7 7 0 1 1 7 7 7 7 0 0 1-7-7H4a9 9 0 1 0 9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>`,'History']];
   $('#nav').innerHTML=nav.map(([v,ic,t])=>`<button class="${view===v||(view==='score'&&v==='matches')?'on':''}" onclick="go('${v}')"><span class="ic">${ic}</span>${t}</button>`).join('');
-  if(view==='matches')vMatches();else if(view==='new')vNew();else if(view==='teams')vTeams();else if(view==='settings')vSettings();else if(view==='adv')vAdv();else if(view==='opening')vOpening();else if(view==='bowler')vChooseBowler();else if(view==='wicket')vWicket();else if(view==='teamDetail')vTeamDetail();else if(view==='addPlayer')vAddPlayer();else if(view==='board')vBoard();else if(view==='stats')vStats();else vScore();
+  if(view==='matches')vMatches();else if(view==='new')vNew();else if(view==='teams')vTeams();else if(view==='settings')vSettings();else if(view==='adv')vAdv();else if(view==='opening')vOpening();else if(view==='bowler')vChooseBowler();else if(view==='wicket')vWicket();else if(view==='teamDetail')vTeamDetail();else if(view==='addPlayer')vAddPlayer();else if(view==='playerStats')vPlayerStats();else if(view==='board')vBoard();else if(view==='stats')vStats();else vScore();
   window.scrollTo(0,0);
 }
 function go(v){view=v;render()}
@@ -326,15 +329,81 @@ function saveTeamName(idx){
 }
 function editTeam(i){createTeamDialog(i)}
 function delTeam(i){if(!confirm('Delete this team?'))return;DB.teams.splice(i,1);save();render()}
+
+function playerStats(name){
+  const s={matches:new Set(),batInn:0,runs:0,balls:0,notOuts:0,best:0,fours:0,sixes:0,thirties:0,fifties:0,hundreds:0,ducks:0,
+    bowlInn:0,bowlBalls:0,maidens:0,wickets:0,bowlRuns:0,bestBowl:'-',bestW:-1,fourW:0,fiveW:0,
+    catches:0,stumpings:0,runOuts:0};
+  DB.matches.forEach(m=>{
+    let played=false;
+    m.innings.forEach(i=>{
+      i.batters.forEach(b=>{
+        if(b.name===name&&(b.batted||b.balls>0||b.out)){
+          played=true;s.batInn++;s.runs+=b.runs;s.balls+=b.balls;s.fours+=b.fours;s.sixes+=b.sixes;
+          if(!b.out)s.notOuts++;if(b.runs>s.best)s.best=b.runs;
+          if(b.runs>=30&&b.runs<50)s.thirties++;if(b.runs>=50&&b.runs<100)s.fifties++;
+          if(b.runs>=100)s.hundreds++;if(b.out&&b.runs===0)s.ducks++;
+        }
+        if(b.how){
+          if(b.how.startsWith('c '+name+' '))s.catches++;
+          if(b.how.startsWith('st '+name+' '))s.stumpings++;
+          if(b.how.includes('run out ('+name+')'))s.runOuts++;
+        }
+      });
+      i.bowlers.forEach(bw=>{
+        if(bw.name===name&&bw.balls>0){
+          played=true;s.bowlInn++;s.bowlBalls+=bw.balls;s.maidens+=bw.maidens||0;
+          s.wickets+=bw.wickets;s.bowlRuns+=bw.runs;
+          if(bw.wickets>s.bestW){s.bestW=bw.wickets;s.bestBowl=bw.wickets+'/'+bw.runs}
+          if(bw.wickets===4)s.fourW++;if(bw.wickets>=5)s.fiveW++;
+        }
+      });
+    });
+    if(played)s.matches.add(m.id);
+  });
+  s.matches=s.matches.size;
+  return s;
+}
+function statCard(label,val){
+  return `<div style="background:#fff;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.15);padding:16px 6px;text-align:center">
+  <div style="color:#616161;font-size:15px;margin-bottom:12px">${label}</div>
+  <div style="font-size:21px">${val}</div></div>`;
+}
+function vPlayerStats(){
+  const s=playerStats(statsName);
+  const sr=s.balls?(s.runs/s.balls*100).toFixed(2):'0.00';
+  const outs=s.batInn-s.notOuts;
+  const avg=outs?(s.runs/outs).toFixed(2):(s.batInn?'100.00':'0.00');
+  const eco=s.bowlBalls?(s.bowlRuns/(s.bowlBalls/6)).toFixed(2):'0.00';
+  const bsr=s.wickets?(s.bowlBalls/s.wickets).toFixed(2):'0.00';
+  const bavg=s.wickets?(s.bowlRuns/s.wickets).toFixed(2):'0.00';
+  const cards={
+    Batting:[['Matches',s.matches],['Innings',s.batInn],['Runs',s.runs],['Not Outs',s.notOuts],['Best Score',s.best],['Strike Rate',sr],['Average',avg],['Fours',s.fours],['Sixes',s.sixes],['Thirties',s.thirties],['Fifties',s.fifties],['Hundreds',s.hundreds],['Ducks',s.ducks]],
+    Bowling:[['Matches',s.matches],['Innings',s.bowlInn],['Overs',oversFmt(s.bowlBalls)],['Maidens',s.maidens],['Wickets',s.wickets],['Runs',s.bowlRuns],['B. Bowling',s.bestBowl],['Eco. Rate',eco],['Strike Rate',bsr],['Average',bavg],['Wides',0],['No Balls',0],['Dots balls',0],['4 Wickets',s.fourW],['5 Wickets',s.fiveW]],
+    Fielding:[['Matches',s.matches],['Catches',s.catches],['Stumpings',s.stumpings],['Run Outs',s.runOuts]]
+  }[statsTab];
+  $('#app').innerHTML=`<div style="background:linear-gradient(#558b2f,#1b3a17);margin:-16px -12px 0;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 0;color:#fff">
+    <button onclick="view='teamDetail';render()" style="background:none;border:0;color:#fff;font-size:26px;cursor:pointer;padding:0">←</button>
+    <div style="text-align:center;padding:18px 0 6px">
+      <svg width="120" height="120" viewBox="0 0 24 24" fill="#bdbdbd"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+    </div>
+    <div style="font-size:38px;font-weight:300;padding:0 8px 22px">${esc(statsName)}</div>
+    <div style="display:flex;background:#3d7a33;margin:0 -16px">
+      ${['Batting','Bowling','Fielding'].map(t=>`<button onclick="statsTab='${t}';render()" style="flex:1;background:none;border:0;color:#fff;font-size:16px;padding:16px 0;cursor:pointer;${statsTab===t?'border-bottom:3px solid #fff':''}">${t}</button>`).join('')}
+    </div></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px">
+    ${cards.map(c=>statCard(c[0],c[1])).join('')}
+  </div>`;
+}
 function vTeamDetail(){
   const t=DB.teams[teamIdx];if(!t){view='teams';return render()}
   $('#app').innerHTML=`<div class="mhead"><div class="row1"><button class="ic" onclick="view='teams';render()">←</button><span class="ttl">${esc(t.name)}</span></div></div>`
   +(t.players.length?t.players.map((pl,i)=>`<div class="teamcard" style="margin-bottom:12px">
     <span style="display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:#3d7a33;color:#fff;flex:none"><svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></span>
     <div style="flex:1;font-size:16px">${esc(pl)}</div>
-    <button class="iconbtn" onclick="playerEditIdx=${i};view='addPlayer';render()" style="color:#616161">✎</button>
-    <button class="iconbtn" onclick="delPlayer(${i})" style="color:#616161">🗑</button>
-    <button class="iconbtn" onclick="movePlayer(${i})" title="Move up">☰</button></div>`).join('')
+    <button class="iconbtn" onclick="event.stopPropagation();playerEditIdx=${i};view='addPlayer';render()" style="color:#616161">✎</button>
+    <button class="iconbtn" onclick="event.stopPropagation();delPlayer(${i})" style="color:#616161">🗑</button>
+    <button class="iconbtn" onclick="event.stopPropagation();movePlayer(${i})" title="Move up">☰</button></div>`).join('')
     :'<div class="empty">No players yet.<br>নিচের button দিয়ে player add করো।</div>')
   +`<button class="fab" onclick="playerEditIdx=null;view='addPlayer';render()" ><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></button>`;
 }
@@ -914,10 +983,10 @@ render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798564882 -->
+<!-- build 1798565005 -->
 <script>
 (function(){
-  var BUILD='1798564882';
+  var BUILD='1798565005';
   fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
     var m=t.match(/<!-- build (\d+) -->/);
     if(m&&m[1]!==BUILD&&!location.search.includes('v='+m[1]))
