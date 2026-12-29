@@ -1023,7 +1023,7 @@ function vEditMatch(){
     if(bt){x.bowlers.forEach(b=>{const full=bt.players.find(p=>p.toLowerCase().endsWith(' '+b.name.toLowerCase()));if(full)b.name=full});
       bt.players.forEach(p=>{if(!x.bowlers.some(b=>b.name===p))x.bowlers.push({name:p,balls:0,maidens:0,runs:0,wickets:0})})}
   });
-  const num=(id,v)=>`<input id="${id}" type="number" min="0" value="${v}" oninput="autoEdit()" style="width:58px;padding:7px 4px;border:1px solid #bdbdbd;border-radius:6px;font-size:15px;text-align:center">`;
+  const num=(id,v)=>`<input id="${id}" type="number" min="0" value="${v}" oninput="autoEdit()" style="width:44px;padding:7px 2px;border:1px solid #bdbdbd;border-radius:6px;font-size:15px;text-align:center">`;
   let html=`<div class="backbar"><button onclick="view='matches';render()">←</button>Edit Match</div>`;
   m.innings.forEach((x,ii)=>{
     html+=`<div class="teambar" style="border-radius:8px 8px 0 0"><span>${esc(x.battingTeam)}</span><span id="em-head-${ii}">${x.score}-${x.wickets} (${oversFmt(x.balls)})</span></div>
@@ -1040,7 +1040,8 @@ function vEditMatch(){
         <select id="em-kind-${ii}-${bi}" style="padding:9px;border:1px solid #bdbdbd;border-radius:6px">
           ${['Bowled','Catch out','Run out','Stumping','LBW','Hit wicket'].map(k=>`<option ${b.how&&b.how.toLowerCase().includes(k.split(' ')[0].toLowerCase())?'selected':''}>${k}</option>`).join('')}
         </select>
-        <input id="em-help-${ii}-${bi}" placeholder="Who helped? / bowler" value="${esc(b.help||'')}" style="flex:1;min-width:140px;padding:9px;border:1px solid #bdbdbd;border-radius:6px">
+        <input id="em-help-${ii}-${bi}" placeholder="Who helped?" value="${esc(b.help||'')}" style="flex:1;min-width:120px;padding:9px;border:1px solid #bdbdbd;border-radius:6px">
+        <input id="em-bowl-${ii}-${bi}" placeholder="Bowler" value="${esc(b.bowl||'')}" style="flex:1;min-width:120px;padding:9px;border:1px solid #bdbdbd;border-radius:6px">
         </div></td></tr>`;
     });
     html+=`</table>
@@ -1087,8 +1088,8 @@ function saveEditMatch(resume){
       b.fours=val('em-b4-'+ii+'-'+bi);b.sixes=val('em-b6-'+ii+'-'+bi);
       const outEl=document.getElementById('em-out-'+ii+'-'+bi);
       b.out=outEl?outEl.checked:false;
-      if(b.out){const kind=txt('em-kind-'+ii+'-'+bi),help=txt('em-help-'+ii+'-'+bi);b.help=help;
-        b.how=kind==='Catch out'&&help?'c '+help:kind==='Stumping'&&help?'st '+help:kind==='Run out'&&help?'run out ('+help+')':kind.toLowerCase();}
+      if(b.out){const kind=txt('em-kind-'+ii+'-'+bi),help=txt('em-help-'+ii+'-'+bi),bowl=txt('em-bowl-'+ii+'-'+bi);b.help=help;b.bowl=bowl;
+        b.how=kind==='Catch out'?'c '+help+' b '+bowl:kind==='Stumping'?'st '+help+' b '+bowl:kind==='Run out'?'run out ('+help+')':kind==='Bowled'?'b '+bowl:kind==='LBW'?'lbw b '+bowl:kind.toLowerCase()+' b '+bowl;}
       else b.how='';
       b.batted=b.batted||b.balls>0||b.out;
     });
@@ -1097,6 +1098,17 @@ function saveEditMatch(resume){
       b.runs=val('em-wr-'+ii+'-'+bi);b.wickets=val('em-ww-'+ii+'-'+bi);
     });
     x.extras={b:val('em-xb-'+ii),lb:val('em-xl-'+ii),wd:val('em-xw-'+ii),nb:val('em-xn-'+ii),p:val('em-xp-'+ii)};
+  });
+  // advanceStriker: out batsman cannot stay on strike
+  m.innings.forEach(x=>{
+    if(x.batters[x.striker]&&x.batters[x.striker].out){
+      const nxt=x.batters.findIndex((b,i)=>i!==x.nonStriker&&!b.out);
+      if(nxt>=0){x.striker=nxt;x.batters[nxt].batted=true}
+    }
+    if(x.batters[x.nonStriker]&&x.batters[x.nonStriker].out){
+      const nxt=x.batters.findIndex((b,i)=>i!==x.striker&&!b.out);
+      if(nxt>=0){x.nonStriker=nxt;x.batters[nxt].batted=true}
+    }
   });
   if(m.status==='done'&&resume)m.status='live';
   save();
@@ -1242,10 +1254,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798681058 -->
+<!-- build 1798681602 -->
 <script>
 (function(){
-  var BUILD='1798681058';
+  var BUILD='1798681602';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
