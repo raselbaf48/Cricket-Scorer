@@ -981,7 +981,6 @@ render();
       else location.href=v.apkUrl||'/CricketScorer.apk';
       d.remove();
     };
-    document.getElementById('updLater').onclick=function(){dismissed=true;d.remove()};
   }
   function check(){
     if(!window.CricketScorerDownloader)return;
@@ -995,10 +994,10 @@ render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798565887 -->
+<!-- build 1798565938 -->
 <script>
 (function(){
-  var BUILD='1798565887';
+  var BUILD='1798565938';
   fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
     var m=t.match(/<!-- build (\d+) -->/);
     if(m&&m[1]!==BUILD&&!location.search.includes('v='+m[1]))
