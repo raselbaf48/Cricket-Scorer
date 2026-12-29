@@ -1051,10 +1051,10 @@ function vEditMatch(){
     html+=`</table>
     <div style="display:flex;gap:8px;margin-top:10px"><input id="em-new-${ii}" placeholder="Add player name" style="flex:1;padding:10px;border:1px solid #bdbdbd;border-radius:6px">
     <button class="btn" style="width:auto;padding:10px 22px" onclick="addEditPlayer(${ii})">Add</button></div>
-    <table class="sb" style="margin-top:14px"><tr class="sbhead"><th>Bowler</th><th class="r">Balls</th><th class="r">M</th><th class="r">R</th><th class="r">W</th></tr>`;
+    <table class="sb" style="margin-top:14px"><tr class="sbhead"><th>Bowler</th><th class="r">Overs</th><th class="r">M</th><th class="r">R</th><th class="r">W</th></tr>`;
     x.bowlers.forEach((b,bi)=>{
       html+=`<tr><td style="font-weight:600">${esc(b.name)}</td>
-      <td class="r">${num('em-wb-'+ii+'-'+bi,b.balls)}</td><td class="r">${num('em-wm-'+ii+'-'+bi,b.maidens||0)}</td>
+      <td class="r"><input id="em-wb-${ii}-${bi}" type="number" step="0.1" min="0" value="${oversFmt(b.balls)}" style="width:52px;padding:7px 2px;border:1px solid #bdbdbd;border-radius:6px;font-size:15px;text-align:center"></td><td class="r">${num('em-wm-'+ii+'-'+bi,b.maidens||0)}</td>
       <td class="r">${num('em-wr-'+ii+'-'+bi,b.runs)}</td><td class="r">${num('em-ww-'+ii+'-'+bi,b.wickets)}</td></tr>`;
     });
     html+=`</table>
@@ -1124,7 +1124,9 @@ function saveEditMatch(resume){
       b.batted=b.batted||b.balls>0||b.out;
     });
     x.bowlers.forEach((b,bi)=>{
-      b.balls=val('em-wb-'+ii+'-'+bi);b.maidens=val('em-wm-'+ii+'-'+bi);
+      {const ov=document.getElementById('em-wb-'+ii+'-'+bi);const parts=(ov?ov.value:'0').split('.');
+       b.balls=(parseInt(parts[0])||0)*6+Math.min(parseInt(parts[1])||0,5);}
+      b.maidens=val('em-wm-'+ii+'-'+bi);
       b.runs=val('em-wr-'+ii+'-'+bi);b.wickets=val('em-ww-'+ii+'-'+bi);
     });
     x.extras={b:val('em-xb-'+ii),lb:val('em-xl-'+ii),wd:val('em-xw-'+ii),nb:val('em-xn-'+ii),p:val('em-xp-'+ii)};
@@ -1295,10 +1297,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798683081 -->
+<!-- build 1798683144 -->
 <script>
 (function(){
-  var BUILD='1798683081';
+  var BUILD='1798683144';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
