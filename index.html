@@ -1051,10 +1051,10 @@ render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798670435 -->
+<!-- build 1798670572 -->
 <script>
 (function(){
-  var BUILD='1798670435';
+  var BUILD='1798670572';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
@@ -1081,7 +1081,7 @@ render();
     document.body.appendChild(d0);
     document.getElementById('webUpdNow').onclick=function(){localStorage.setItem('csBuild',BUILD);d0.remove()};
   }else localStorage.setItem('csBuild',BUILD);
-  check();setInterval(check,60000);
+  check();setInterval(check,15000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 })();
 </script>
