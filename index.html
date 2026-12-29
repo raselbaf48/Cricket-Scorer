@@ -153,8 +153,22 @@ main{padding-top:10px}
 .sheet{border-radius:4px;max-width:520px}
 
 nav{bottom:var(--kb,0px)!important}
+
+body.dark{background:#121212;color:#e0e0e0}
+body.dark .card,body.dark .teamcard,body.dark nav,body.dark .sheet{background:#1e1e1e;color:#e0e0e0}
+body.dark .uinput{color:#e0e0e0;border-bottom-color:#616161}
+body.dark input,body.dark select{background:#2a2a2a;color:#e0e0e0;border-color:#424242}
+body.dark .fmtrow button{background:#2a2a2a;color:#e0e0e0;border-color:#424242}
+body.dark .fmtrow button.on{background:#3d7a33;color:#fff}
+body.dark nav button{color:#bdbdbd}
+body.dark nav button.on{color:#81c784}
+body.dark .muted{color:#bdbdbd}
+body.dark td{border-bottom-color:#333}
+body.dark #suggestBox{background:#2a2a2a!important;color:#e0e0e0}
+body.dark .radio{color:#e0e0e0}
+body.dark .btn.alt{background:#2e4a2e;color:#c8e6c9}
 </style></head><body>
-<header><div><h1><b>Cricket</b> <span style="font-weight:300">scorer</span></h1><div id="verLine" style="font-size:13px;opacity:.92;margin-top:1px"></div></div><div class="hicons"><span onclick="go('matches')" style="cursor:pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5S10.5 3.17 10.5 4v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg></span><span onclick="go('settings')" style="cursor:pointer"><svg width="25" height="25" viewBox="0 0 24 24" fill="#fff"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></span></div></header>
+<header><div><h1><b>Cricket</b> <span style="font-weight:300">scorer</span></h1><div style="font-size:13px;opacity:.92;margin-top:1px">Version - 1.8</div></div><div class="hicons"><span onclick="go('matches')" style="cursor:pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5S10.5 3.17 10.5 4v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg></span><span onclick="go('settings')" style="cursor:pointer"><svg width="25" height="25" viewBox="0 0 24 24" fill="#fff"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></span></div></header>
 <main id="app"></main>
 <nav id="nav"></nav>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
@@ -337,6 +351,12 @@ function vAdv(){
   </div>`:''}
   <button class="btn" onclick="saveSet();go('new')" style="padding:17px;font-size:17px;font-weight:500;border-radius:8px">Save settings</button>`;
 }
+function applyTheme(){
+  const t=localStorage.getItem('csTheme')||'light';
+  const dark=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  document.body.classList.toggle('dark',dark);
+}
+function setTheme(t){localStorage.setItem('csTheme',t);applyTheme();render()}
 function vSettings(){
   $('#app').innerHTML=`<div class="backbar"><button onclick="go('new')">←</button>Settings</div>
   <div class="sec">Install App</div>
@@ -346,6 +366,10 @@ function vSettings(){
     <button class="btn alt" onclick="installApp('pc')">💻 Install PC App</button>
     <p class="muted">Install tap করলে download শুরু হবে, download শেষ হলে file-এ tap করে install করো।</p>
   </div>
+  <div class="sec">Theme</div>
+  <div class="card"><div class="fmtrow">
+    ${['light','dark','system'].map(t=>`<button class="${(localStorage.getItem('csTheme')||'light')===t?'on':''}" onclick="setTheme('${t}')">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}
+  </div></div>
   <div class="sec">Match Settings</div>
   <div class="card"><button class="btn alt" onclick="go('adv')">Players, No Ball, Wide Ball settings</button></div>
   <div class="sec">About</div>
@@ -1064,7 +1088,7 @@ function vStats(){
     :'<div class="empty">No stats yet.</div>'}</div>`;
 }
 if(window.CricketScorerDownloader)document.body.classList.add('native');
-render();
+applyTheme();render();
 </script><script>
 // In-app update check (native shell): popup like other apps.
 (function(){
@@ -1100,10 +1124,10 @@ render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798678098 -->
+<!-- build 1798678440 -->
 <script>
 (function(){
-  var BUILD='1798678098';
+  var BUILD='1798678440';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
