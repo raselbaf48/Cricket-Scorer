@@ -23,7 +23,7 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> fileCallback;
     private static final int FILE_REQ=1001;
     public class Bridge {
-        @JavascriptInterface public int getVersionCode(){ return 8; }
+        @JavascriptInterface public int getVersionCode(){ return 9; }
         @JavascriptInterface public boolean isNativePlatform(){ return true; }
         @JavascriptInterface public void downloadAndInstall(String url){
             String full = url.startsWith("http") ? url : "https://cricket-scorer-baf.pages.dev" + url;
