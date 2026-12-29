@@ -731,7 +731,10 @@ function moreRuns(){const m0=cur();if(m0&&inn(m0).pendingBowler){view='bowler';r
     [7,8,9,10].map(r=>`<button onclick="closeModal();tapRun(${r})">${r}</button>`).join('')+
     `</div><button class="btn alt" onclick="closeModal()">Cancel</button>`);
 }
-function tapRun(r){const m0=cur();if(m0&&inn(m0).pendingBowler){view='bowler';render();return}
+function tapRun(r){
+  // allOutTap
+  {const m0=cur(),i0=m0&&inn(m0);
+   if(i0&&(i0.done||i0.wickets>=(m0.pp||11)-1)){i0.done=true;save();render();return}}const m0=cur();if(m0&&inn(m0).pendingBowler){view='bowler';render();return}
   const sel=extraSel;extraSel=null;
   if(sel==='wk'){wkRuns=r;wkKind=r>0?'Run out striker':'Bowled';view='wicket';render();return}
   if(sel){ball(sel,r);return}
@@ -1336,10 +1339,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798686757 -->
+<!-- build 1798687019 -->
 <script>
 (function(){
-  var BUILD='1798686757';
+  var BUILD='1798687019';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
