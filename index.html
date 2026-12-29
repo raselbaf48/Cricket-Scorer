@@ -724,7 +724,7 @@ function setBowler(idx){
   const m=cur(),i=inn(m),name=bowlPlayers(m,i)[idx];
   let bi=i.bowlers.findIndex(b=>b.name===name);
   if(bi<0){i.bowlers.push({name,balls:0,runs:0,wickets:0,maidens:0});bi=i.bowlers.length-1}
-  i.bowler=bi;save();closeModal();render();
+  i.bowler=bi;i.pendingBowler=false;save();closeModal();render();
 }
 function snapshot(i){i.history.push(JSON.stringify({...i,history:undefined}));if(i.history.length>300)i.history.shift()}
 function undo(){
@@ -915,7 +915,7 @@ function vScore(){
     <tr><th>Bowler</th><th class="r">O</th><th class="r">M</th><th class="r">R</th><th class="r">W</th><th class="r">ER</th></tr>
     <tr><td class="strike" onclick="changeName('bowler')" style="cursor:pointer">${bowl?esc(bowl.name):'—'}</td><td class="r">${bowl?oversFmt(bowl.balls):'0.0'}</td><td class="r">${bowl?(bowl.maidens||0):0}</td><td class="r">${bowl?bowl.runs:0}</td><td class="r">${bowl?bowl.wickets:0}</td><td class="r">${bowl?econ(bowl.runs,bowl.balls):'0.00'}</td></tr>
     </table></div>
-    <div class="card"><div>This over: <span class="thisover" style="display:inline-flex;vertical-align:middle">${i.thisOver.map(b=>`<span class="ball ${b==='W'?'w':b==='5'?'f5':(b==='4'||b==='6')?'f':''}">${esc(b)}</span>`).join('')}</span></div></div>
+    <div class="card"><div style="display:flex;align-items:center;gap:8px;white-space:nowrap;overflow-x:auto">This over: <span class="thisover" style="display:inline-flex;vertical-align:middle;flex:none">${i.thisOver.map(b=>`<span class="ball ${b==='W'?'w':b==='5'?'f5':(b==='4'||b==='6')?'f':''}">${esc(b)}</span>`).join('')}</span></div></div>
     <div class="card"><div class="chkrow">
       ${!m.set||m.set.wd?chk('wd','Wide'):''}
       ${!m.set||m.set.nb?chk('nb','No Ball'):''}
@@ -1019,10 +1019,10 @@ render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798668154 -->
+<!-- build 1798668250 -->
 <script>
 (function(){
-  var BUILD='1798668154';
+  var BUILD='1798668250';
   fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
     var m=t.match(/<!-- build (\d+) -->/);
     if(m&&m[1]!==BUILD&&!location.search.includes('v='+m[1]))
