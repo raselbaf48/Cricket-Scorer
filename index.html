@@ -152,7 +152,7 @@ function oversFmt(b){return Math.floor(b/6)+'.'+(b%6)}
 function sr(r,b){return b?(r/b*100).toFixed(1):'0.0'}
 function econ(r,b){return b?(r/(b/6)).toFixed(2):'0.00'}
 
-function render(){try{renderInner()}catch(e){console.error(e);view='new';curId=null;try{renderInner()}catch(_){}}}}
+function render(){try{renderInner()}catch(e){console.error(e);view='new';curId=null;try{renderInner()}catch(_){}}}
 function renderInner(){
   const bare=['score','board','opening','bowler','wicket'].includes(view);
   document.querySelector('header').style.display=bare?'none':'flex';
