@@ -973,7 +973,7 @@ render();
       +'<h3 style="margin:10px 0 6px">New version available</h3>'
       +'<p style="color:#555;margin:0 0 18px">Cricket Scorer '+(v.versionName||'')+' is ready. Update now?</p>'
       +'<button id="updNow" style="display:block;width:100%;padding:14px;border:0;border-radius:10px;background:#3d7a33;color:#fff;font-size:16px;font-weight:700;cursor:pointer">Update Now</button>'
-      +'<button id="updLater" style="display:block;width:100%;padding:12px;border:0;background:none;color:#555;font-size:15px;cursor:pointer;margin-top:6px">Later</button></div>';
+      +'</div>';
     document.body.appendChild(d);
     document.getElementById('updNow').onclick=function(){
       if(window.CricketScorerDownloader&&window.CricketScorerDownloader.downloadAndInstall)
@@ -994,10 +994,10 @@ render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798565938 -->
+<!-- build 1798565973 -->
 <script>
 (function(){
-  var BUILD='1798565938';
+  var BUILD='1798565973';
   fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
     var m=t.match(/<!-- build (\d+) -->/);
     if(m&&m[1]!==BUILD&&!location.search.includes('v='+m[1]))
