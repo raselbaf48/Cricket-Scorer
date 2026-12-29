@@ -182,7 +182,7 @@ function showSuggest(input){
   if(!names.length)return;
   const d=document.createElement('div');d.id='suggestBox';
   d.style.cssText='position:absolute;left:0;right:12%;top:100%;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:200;border-radius:2px;max-height:260px;overflow-y:auto';
-  d.innerHTML=names.map(n=>`<button data-name="${esc(n)}" style="display:block;width:100%;text-align:left;background:none;border:0;font-size:16px;padding:12px 16px;margin:0;cursor:pointer;line-height:1.25">${esc(n)}</button>`).join('');
+  d.innerHTML=names.map(n=>`<button data-name="${esc(n)}" style="display:block;width:100%;text-align:left;background:none;border:0;font-size:16px;height:48px;padding:0 16px;margin:0;cursor:pointer;line-height:48px">${esc(n)}</button>`).join('');
   const wrap=input.parentElement;wrap.style.position='relative';wrap.appendChild(d);
   d.querySelectorAll('button').forEach(b=>b.addEventListener('mousedown',e=>{
     e.preventDefault();input.value=b.dataset.name;
@@ -194,6 +194,12 @@ document.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classLis
 document.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.contains('uinput'))showSuggest(e.target)});
 document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('uinput'))showSuggest(e.target)});
 document.addEventListener('focusout',()=>setTimeout(hideSuggest,200));
+if(window.visualViewport){
+  const lift=()=>{const kb=window.innerHeight-visualViewport.height-visualViewport.offsetTop;
+    const nav=document.querySelector('nav');
+    if(nav)nav.style.bottom=(kb>80?kb+'px':'0')};
+  visualViewport.addEventListener('resize',lift);visualViewport.addEventListener('scroll',lift);
+}
 let backCount=0,backTimer=null;
 history.pushState({app:1},'');
 window.addEventListener('popstate',()=>{
@@ -1092,10 +1098,10 @@ render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798675232 -->
+<!-- build 1798675547 -->
 <script>
 (function(){
-  var BUILD='1798675232';
+  var BUILD='1798675547';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
