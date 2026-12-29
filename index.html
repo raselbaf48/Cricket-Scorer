@@ -160,7 +160,7 @@ function sr(r,b){return b?(r/b*100).toFixed(1):'0.0'}
 function econ(r,b){return b?(r/(b/6)).toFixed(2):'0.00'}
 
 function render(){try{renderInner()}catch(e){console.error(e);view='new';curId=null;try{renderInner()}catch(_){}}}
-function renderInner(){document.body.classList.toggle('fixedwin',view==='score');
+function renderInner(){document.body.classList.toggle('fixedwin',view==='score'||view==='teamDetail');
   const bare=['score','board','opening','bowler','wicket','teamDetail','addPlayer','playerStats'].includes(view);
   document.querySelector('header').style.display=bare?'none':'flex';
   $('#nav').style.display=bare?'none':'flex';
@@ -210,8 +210,7 @@ function exportMatch(id){
   aEl.download=`${m.teamA}-vs-${m.teamB}.txt`;aEl.click();
 }
 function delMatch(id){
-  if(!confirm('Delete this match?'))return;
-  DB.matches=DB.matches.filter(x=>x.id!==id);save();render();
+  confirmPopup('Delete this match?',()=>{DB.matches=DB.matches.filter(x=>x.id!==id);save();render()});
 }
 function openMatch(id){curId=id;view='score';render()}
 
@@ -337,7 +336,7 @@ function saveTeamName(idx){
   save();closeModal();render();
 }
 function editTeam(i){createTeamDialog(i)}
-function delTeam(i){if(!confirm('Delete this team?'))return;DB.teams.splice(i,1);save();render()}
+function delTeam(i){confirmPopup('Delete this team?',()=>{DB.teams.splice(i,1);save();render()})}
 
 function playerStats(name){
   const s={matches:new Set(),batInn:0,runs:0,balls:0,notOuts:0,best:0,fours:0,sixes:0,thirties:0,fifties:0,hundreds:0,ducks:0,
@@ -404,19 +403,49 @@ function vPlayerStats(){
     ${cards.map(c=>statCard(c[0],c[1])).join('')}
   </div>`;
 }
+function openStats(i){statsName=DB.teams[teamIdx].players[i];statsTab='Batting';view='playerStats';render()}
+function confirmPopup(msg,onYes){
+  window._confirmYes=onYes;
+  modal(`<h3 style="color:#212121;font-size:19px">${msg}</h3>
+  <div style="display:flex;justify-content:flex-end;gap:34px;margin-top:26px">
+    <button onclick="closeModal()" style="background:none;border:0;color:#3d7a33;font-size:15px;font-weight:600;cursor:pointer">CANCEL</button>
+    <button onclick="closeModal();window._confirmYes()" style="background:none;border:0;color:#c62828;font-size:15px;font-weight:600;cursor:pointer">DELETE</button>
+  </div>`);
+}
+function initDrag(){
+  document.querySelectorAll('.draghandle').forEach(el=>{
+    el.addEventListener('pointerdown',e=>{
+      e.preventDefault();e.stopPropagation();
+      const startY=e.clientY,idx=+el.dataset.idx,rowH=84;
+      const move=ev=>{
+        const steps=Math.round((ev.clientY-startY)/rowH);
+        if(steps!==0){
+          const t=DB.teams[teamIdx];
+          const ni=Math.max(0,Math.min(t.players.length-1,idx+steps));
+          if(ni!==idx){const [pl]=t.players.splice(idx,1);t.players.splice(ni,0,pl);save();render()}
+          cleanup();
+        }
+      };
+      const cleanup=()=>{document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',cleanup)};
+      document.addEventListener('pointermove',move);
+      document.addEventListener('pointerup',cleanup);
+    });
+  });
+}
 function vTeamDetail(){
   const t=DB.teams[teamIdx];if(!t){view='teams';return render()}
   $('#app').innerHTML=`<div class="mhead"><div class="row1"><button class="ic" onclick="view='teams';render()">←</button><span class="ttl">${esc(t.name)}</span></div></div>`
-  +(t.players.length?t.players.map((pl,i)=>`<div class="teamcard" style="margin-bottom:12px">
+  +'<div id="memberList" style="overflow-y:auto;max-height:calc(100dvh - 170px);padding-bottom:90px">'+(t.players.length?t.players.map((pl,i)=>`<div class="teamcard" style="margin-bottom:12px">
     <span style="display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:#3d7a33;color:#fff;flex:none"><svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></span>
     <div style="flex:1;font-size:16px">${esc(pl)}</div>
     <button class="iconbtn" onclick="event.stopPropagation();playerEditIdx=${i};view='addPlayer';render()" style="color:#616161">✎</button>
     <button class="iconbtn" onclick="event.stopPropagation();delPlayer(${i})" style="color:#616161">🗑</button>
-    <button class="iconbtn" onclick="event.stopPropagation();movePlayer(${i})" title="Move up">☰</button></div>`).join('')
-    :'<div class="empty">No players yet.<br>নিচের button দিয়ে player add করো।</div>')
+    <span class="draghandle" data-idx="${i}" style="font-size:20px;color:#616161;padding:8px;cursor:grab;touch-action:none" onclick="event.stopPropagation()">☰</span></div>`).join('')
+    :'<div class="empty">No players yet.<br>নিচের button দিয়ে player add করো।</div>')+'</div>'
   +`<button class="fab" onclick="playerEditIdx=null;view='addPlayer';render()" ><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></button>`;
+  initDrag();
 }
-function delPlayer(i){const t=DB.teams[teamIdx];if(!confirm('Delete this player?'))return;t.players.splice(i,1);save();render()}
+function delPlayer(i){const t=DB.teams[teamIdx];confirmPopup('Delete this player?',()=>{t.players.splice(i,1);save();render()})}
 function movePlayer(i){const t=DB.teams[teamIdx];if(i===0)return;[t.players[i-1],t.players[i]]=[t.players[i],t.players[i-1]];save();render()}
 function vAddPlayer(){
   const t=DB.teams[teamIdx];if(!t){view='teams';return render()}
@@ -994,10 +1023,10 @@ render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798565973 -->
+<!-- build 1798566467 -->
 <script>
 (function(){
-  var BUILD='1798565973';
+  var BUILD='1798566467';
   fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
     var m=t.match(/<!-- build (\d+) -->/);
     if(m&&m[1]!==BUILD&&!location.search.includes('v='+m[1]))
