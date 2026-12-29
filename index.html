@@ -1017,6 +1017,12 @@ function vBoard(){
     if(!html.includes('Ov '))html+='<div class="empty">No completed over yet.</div>';
   }
   $('#app').innerHTML=html;
+  // swipeOvers
+  let sx=0;
+  $('#app').ontouchstart=e=>{sx=e.touches[0].clientX};
+  $('#app').ontouchend=e=>{const dx=e.changedTouches[0].clientX-sx;
+    if(dx<-60&&boardTab==='sb'){boardTab='overs';render()}
+    else if(dx>60&&boardTab==='overs'){boardTab='sb';render()}};
 }
 
 function editMatch(id){curId=id;view='editMatch';render()}
@@ -1303,10 +1309,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798683744 -->
+<!-- build 1798683979 -->
 <script>
 (function(){
-  var BUILD='1798683744';
+  var BUILD='1798683979';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
