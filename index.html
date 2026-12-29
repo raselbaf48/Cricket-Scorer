@@ -1057,9 +1057,9 @@ function vEditMatch(){
       <td><input type="checkbox" id="em-out-${ii}-${bi}" ${b.out?'checked':''} onchange="toggleOut(${ii},${bi})" style="width:22px;height:22px"></td></tr>
       <tr id="em-outrow-${ii}-${bi}" style="display:${b.out?'table-row':'none'}"><td colspan="7">
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <select id="em-kind-${ii}-${bi}" onchange="kindChange(${ii},${bi})" style="padding:9px;border:1px solid #bdbdbd;border-radius:6px">
-          <option value="">Select</option>${['Bowled','Catch out','Run out','Stumping','LBW','Hit wicket'].map(k=>`<option ${b.how&&b.how.toLowerCase().includes(k.split(' ')[0].toLowerCase())?'selected':''}>${k}</option>`).join('')}
-        </select>
+        <div style="position:relative;flex:1">
+        <input id="em-kind-${ii}-${bi}" value="${esc(b.kind||'')}" placeholder="Select" readonly ${b.kind?'disabled':''} onclick="kindList(${ii},${bi})" style="width:100%;padding:12px;border:1px solid #bdbdbd;border-radius:6px;background:#fff">
+        <div id="em-kindlist-${ii}-${bi}"></div></div>
         <input id="em-help-${ii}-${bi}" onfocus="emSuggest(this,${ii})" placeholder="Who helped?" value="${esc(b.help||'')}" style="flex:1;min-width:120px;padding:9px;border:1px solid #bdbdbd;border-radius:6px">
         <input id="em-bowl-${ii}-${bi}" onfocus="emSuggest(this,${ii})" placeholder="Bowler" value="${esc(b.bowl||'')}" style="flex:1;min-width:120px;padding:9px;border:1px solid #bdbdbd;border-radius:6px">
         </div></td></tr>`;
@@ -1093,6 +1093,17 @@ function emSuggest(input,ii){
   const m=cur();const x=m.innings[ii];
   const t=DB.teams.find(t=>t.name.toLowerCase()===x.bowlingTeam.toLowerCase());
   showSuggest(input,t?t.players:[]);
+}
+function kindList(ii,bi){
+  const box=document.getElementById('em-kindlist-'+ii+'-'+bi);
+  if(box.innerHTML){box.innerHTML='';return}
+  box.innerHTML='<div style="position:absolute;left:0;right:0;top:100%;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:200;border-radius:2px">'
+    +['Bowled','Catch out','Run out','Stumping','LBW','Hit wicket'].map(k=>`<div onclick="pickKind(${ii},${bi},'${k}')" style="height:34px;line-height:34px;padding:0 16px;font-size:15px;cursor:pointer">${k}</div>`).join('')+'</div>';
+}
+function pickKind(ii,bi,k){
+  document.getElementById('em-kind-'+ii+'-'+bi).value=k;
+  document.getElementById('em-kindlist-'+ii+'-'+bi).innerHTML='';
+  kindChange(ii,bi);
 }
 function kindChange(ii,bi){
   const k=document.getElementById('em-kind-'+ii+'-'+bi).value;
@@ -1141,7 +1152,7 @@ function saveEditMatch(resume){
       b.fours=val('em-b4-'+ii+'-'+bi);b.sixes=val('em-b6-'+ii+'-'+bi);
       const outEl=document.getElementById('em-out-'+ii+'-'+bi);
       b.out=outEl?outEl.checked:false;
-      if(b.out){const kind=txt('em-kind-'+ii+'-'+bi),help=txt('em-help-'+ii+'-'+bi),bowl=txt('em-bowl-'+ii+'-'+bi);b.help=help;b.bowl=bowl;
+      if(b.out){const kind=txt('em-kind-'+ii+'-'+bi);b.kind=kind;const help=txt('em-help-'+ii+'-'+bi),bowl=txt('em-bowl-'+ii+'-'+bi);b.help=help;b.bowl=bowl;
         b.how=kind==='Catch out'?'c '+help+' b '+bowl:kind==='Stumping'?'st '+help+' b '+bowl:kind==='Run out'?'run out ('+help+')':kind==='Bowled'?'b '+bowl:kind==='LBW'?'lbw b '+bowl:kind.toLowerCase()+' b '+bowl;}
       else b.how='';
       b.batted=b.batted||b.balls>0||b.out;
@@ -1320,10 +1331,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798685213 -->
+<!-- build 1798685317 -->
 <script>
 (function(){
-  var BUILD='1798685213';
+  var BUILD='1798685317';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
