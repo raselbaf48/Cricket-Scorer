@@ -485,7 +485,21 @@ function saveTeamName(idx){
   const name=document.getElementById('newTeam').value.trim();if(!name)return;
   const dup=DB.teams.findIndex(t=>t.name.toLowerCase()===name.toLowerCase());
   if(dup>=0&&dup!==idx){alert('Same name er team already ase');return}
-  if(idx!=null)DB.teams[idx].name=name;
+  if(idx!=null){
+    const old=DB.teams[idx].name;DB.teams[idx].name=name;
+    // renameTeamSync
+    DB.matches.forEach(m=>{
+      if(m.teamA===old)m.teamA=name;
+      if(m.teamB===old)m.teamB=name;
+      if(m.winner===old)m.winner=name;
+      if(m.toss)m.toss=m.toss.split(old).join(name);
+      if(m.result)m.result=m.result.split(old).join(name);
+      m.innings.forEach(x=>{
+        if(x.battingTeam===old)x.battingTeam=name;
+        if(x.bowlingTeam===old)x.bowlingTeam=name;
+      });
+    });
+  }
   else DB.teams.push({id:Date.now().toString(36),name,players:[]});
   save();closeModal();render();
 }
@@ -1501,10 +1515,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798691838 -->
+<!-- build 1798691978 -->
 <script>
 (function(){
-  var BUILD='1798691838';
+  var BUILD='1798691978';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
