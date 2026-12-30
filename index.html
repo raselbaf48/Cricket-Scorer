@@ -401,11 +401,38 @@ function vSettings(){
   <div class="card"><div class="fmtrow">
     ${['light','dark','system'].map(t=>`<button class="${(localStorage.getItem('csTheme')||'light')===t?'on':''}" onclick="setTheme('${t}')">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}
   </div></div>
+  <div class="sec">Backup &amp; Restore</div>
+  <div class="card">
+    <button class="btn" onclick="backupData()">⬇ Backup</button>
+    <button class="btn alt" onclick="document.getElementById('restoreFile').click()">⬆ Restore</button>
+    <input id="restoreFile" type="file" accept=".json,application/json" style="display:none" onchange="restoreData(this)">
+    <p class="muted">Backup file download হবে। Restore-এ সেই file select করলে সব data ফিরে আসবে।</p>
+  </div>
   <div class="sec">Match Settings</div>
   <div class="card"><button class="btn alt" onclick="go('adv')">Players, No Ball, Wide Ball settings</button></div>
   <div class="sec">About</div>
   <div class="card"><p class="muted" style="margin:0">Cricket Scorer — data phone-এই save থাকে।<br><a href="/privacy.html">Privacy Policy</a> • <a href="/delete-account.html">Delete Data</a></p></div>`;
   fillVerLine();
+}
+function backupData(){
+  const data={app:'CricketScorer',date:new Date().toISOString(),
+    db:localStorage.getItem('cricketScorer.v1'),
+    set:localStorage.getItem('cricketScorer.set'),
+    theme:localStorage.getItem('csTheme')};
+  const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='cricket-scorer-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+}
+function restoreData(inp){
+  const f=inp.files[0];if(!f)return;
+  f.text().then(t=>{
+    const d=JSON.parse(t);
+    if(d.db)localStorage.setItem('cricketScorer.v1',d.db);
+    if(d.set)localStorage.setItem('cricketScorer.set',d.set);
+    if(d.theme)localStorage.setItem('csTheme',d.theme);
+    alert('Restore hoyeche');location.reload();
+  }).catch(()=>alert('Backup file thik nai'));
 }
 function fillVerLine(){
   fetch('/app-version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{
@@ -1434,10 +1461,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798690503 -->
+<!-- build 1798690597 -->
 <script>
 (function(){
-  var BUILD='1798690503';
+  var BUILD='1798690597';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
