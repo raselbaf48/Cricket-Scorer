@@ -476,6 +476,11 @@ function vSettings(){
   <div class="card"><div class="fmtrow">
     ${['light','dark','system'].map(t=>`<button class="${(localStorage.getItem('csTheme')||'light')===t?'on':''}" onclick="setTheme('${t}')">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}
   </div></div>
+  <div class="sec">Cloud Sync</div>
+  <div class="card">
+    <button class="btn" onclick="cloudSyncCS();cloudPullCS();alert('Cloud sync hocche...')">☁ Sync Now</button>
+    <p class="muted">Firebase cloud (cricket-scorer-baf) — save হলেই auto push, খুললেই auto pull।</p>
+  </div>
   <div class="sec">Backup &amp; Restore</div>
   <div class="card">
     <button class="btn" onclick="backupData()">⬇ Backup</button>
@@ -1736,10 +1741,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798724568 -->
+<!-- build 1798724716 -->
 <script>
 (function(){
-  var BUILD='1798724568';
+  var BUILD='1798724716';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
