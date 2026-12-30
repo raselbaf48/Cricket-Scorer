@@ -212,7 +212,8 @@ function suggestNames(id){
   const m=cur();if(!m)return[];
   const i=inn(m);
   const teamMembers=team=>{const t=DB.teams.find(x=>x.name.toLowerCase()===team.toLowerCase());return t?t.players:[]};
-  if(id==='opS'||id==='opN'||id==='wkNew')return teamMembers(i.battingTeam);
+  if(id==='wkNew')return i.batters.filter((b,idx)=>!b.out&&idx!==i.striker&&idx!==i.nonStriker&&!/Player \d+$/.test(b.name)).map(b=>b.name);
+  if(id==='opS'||id==='opN')return teamMembers(i.battingTeam);
   if(id==='opB'||id==='newBowler'||id==='wkHelp')return teamMembers(i.bowlingTeam);
   return[];
 }
@@ -969,7 +970,7 @@ function applyWicket(kind,helper,crossed,newName,runs){
   // crossedRunOut: crossed hole onno end er batsman out
   if(crossed&&kind.startsWith('Run out'))outIdx=(outIdx===i.striker?i.nonStriker:i.striker);
   const bat=i.batters[outIdx],bowl=i.bowlers[i.bowler];
-  bat.balls++;bat.out=true;
+  i.batters[i.striker].balls++;bat.out=true;
   if(runs&&outIdx===i.striker)bat.runs+=runs;
   const howMap={'Bowled':`bowled b ${bowl.name}`,'Catch out':`c ${helper||'?'} b ${bowl.name}`,
     'Run out striker':`run out${helper?' ('+helper+')':''}`,'Run out non-striker':`run out${helper?' ('+helper+')':''}`,
@@ -1663,10 +1664,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798717879 -->
+<!-- build 1798718288 -->
 <script>
 (function(){
-  var BUILD='1798717879';
+  var BUILD='1798718288';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
