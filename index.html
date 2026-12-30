@@ -994,12 +994,7 @@ function applyWicket(kind,helper,crossed,newName,runs){
   }
   i.batters[ni].batted=true;
   if(outIdx===i.striker)i.striker=ni;else i.nonStriker=ni;
-  if(crossed&&kind.startsWith('Run out')){
-    // survivor onno end e, new batsman out end e
-    const surv=(outIdx===i.striker)?i.nonStriker:i.striker;
-    // ni already out end e bosano, survivor ke ulto end e nao
-    if(outIdx===i.striker){/* ni striker, survivor nonStriker ei thakbe na */ }
-  } else if(crossed||(runs&&runs%2===1))swapStrike(i);
+  if(crossed||(runs&&runs%2===1))swapStrike(i);
   afterBall(m,i,true);
 }
 function bowlPlayers(m,i){return i.bowlingTeam===m.teamA?m.playersA:m.playersB}
@@ -1668,10 +1663,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798717774 -->
+<!-- build 1798717879 -->
 <script>
 (function(){
-  var BUILD='1798717774';
+  var BUILD='1798717879';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
