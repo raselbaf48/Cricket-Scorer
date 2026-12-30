@@ -276,6 +276,11 @@ function save(){localStorage.setItem(KEY,JSON.stringify(DB))}
 (function cleanPresets(){let changed=false;DB.teams.forEach(t=>{const b=t.players.length;t.players=t.players.filter(p=>!/Player \d+$/.test(p));if(t.players.length!==b)changed=true});if(changed)save()})();
 function cur(){return DB.matches.find(m=>m.id===curId)}
 function inn(m){return m.innings[m.innings.length-1]}
+function scoreDisp(m,x){
+  const real=x.batters?x.batters.filter(b=>!/Player \d+$/.test(b.name)).length:11;
+  const allOut=x.wickets>=Math.min(m.pp||11,real)-1;
+  return allOut?''+x.score:x.score+'-'+x.wickets;
+}
 function oversFmt(b){return Math.floor(b/6)+'.'+(b%6)}
 function sr(r,b){return b?(r/b*100).toFixed(1):'0.0'}
 function econ(r,b){return b?(r/(b/6)).toFixed(2):'0.00'}
@@ -882,7 +887,7 @@ function runOutRuns(r){
   const bat=i.batters[i.striker],bowl=i.bowlers[i.bowler];
   bat.runs+=r;bat.balls++;bat.out=true;bat.how='run out';
   i.score+=r;i.wickets++;i.balls++;bowl.balls++;bowl.runs+=r;
-  i.fow.push(`${i.score}-${i.wickets} (${bat.name}, ${oversFmt(i.balls)} ov)`);
+  i.fow.push(`${scoreDisp(m,i)} (${bat.name}, ${oversFmt(i.balls)} ov)`);
   i.thisOver.push(r+'W');i.overRuns+=r;
   trackPartnership(i,r,true);closePartnership(i);
   if(r%2===1)swapStrike(i);
@@ -968,7 +973,7 @@ function applyWicket(kind,helper,crossed,newName,runs){
   bat.how=howMap[kind]||kind.toLowerCase();
   i.score+=runs||0;i.wickets++;i.balls++;bowl.balls++;bowl.runs+=runs||0;
   if(!kind.startsWith('Run out'))bowl.wickets++;
-  i.fow.push(`${i.score}-${i.wickets} (${bat.name}, ${oversFmt(i.balls)} ov)`);
+  i.fow.push(`${scoreDisp(m,i)} (${bat.name}, ${oversFmt(i.balls)} ov)`);
   i.thisOver.push(runs?runs+'W':'W');i.overRuns+=runs||0;
   trackPartnership(i,runs||0,true);closePartnership(i);
   view='score';
@@ -1036,7 +1041,7 @@ function wicket(kind){
   bat.balls++;bat.out=true;bat.how=kind==='Run out'?'run out':kind.toLowerCase()+(kind==='Bowled'||kind==='LBW'||kind==='Caught'||kind==='Stumped'||kind==='Hit wicket'?' b '+bowl.name:'');
   i.wickets++;i.balls++;bowl.balls++;
   if(kind!=='Run out')bowl.wickets++;
-  i.fow.push(`${i.score}-${i.wickets} (${bat.name}, ${oversFmt(i.balls)} ov)`);
+  i.fow.push(`${scoreDisp(m,i)} (${bat.name}, ${oversFmt(i.balls)} ov)`);
   i.thisOver.push('W');
   trackPartnership(i,0,true);closePartnership(i);
   closeModal();
@@ -1114,13 +1119,13 @@ function inningsCard(m,i,title){
   const crr=i.balls?(i.score/(i.balls/6)).toFixed(2):'0.00';
   return `<div class="fullbleed">
   <div class="teambar" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'">
-    <span>${esc(i.battingTeam)}</span><span>${i.score}-${i.wickets} (${oversFmt(i.balls)})<span style="margin-left:28px">⌃</span></span></div>
+    <span>${esc(i.battingTeam)}</span><span>${scoreDisp(m,i)} (${oversFmt(i.balls)})<span style="margin-left:28px">⌃</span></span></div>
   <div>
   <table class="sb sbcard"><tr class="sbhead"><th>Batsman</th><th class="r">R</th><th class="r">B</th><th class="r">4s</th><th class="r">6s</th><th class="r">SR</th></tr>
   ${i.batters.filter(b=>b.batted).map(b=>`<tr><td>${esc(b.name)}<div class="muted">${b.out?esc(b.how):(b.how||'not out')}</div></td>
     <td class="r">${b.runs}</td><td class="r">${b.balls}</td><td class="r">${b.fours}</td><td class="r">${b.sixes}</td><td class="r">${sr(b.runs,b.balls)}</td></tr>`).join('')}
   <tr><td>Extras</td><td colspan="5" class="r">${exTot}&nbsp;&nbsp;${ex.b} B, ${ex.lb} LB, ${ex.wd} WD, ${ex.nb} NB, ${ex.p||0} P</td></tr>
-  <tr><td>Total</td><td colspan="5" class="r">${i.score}-${i.wickets} (${oversFmt(i.balls)})&nbsp;&nbsp;${crr}</td></tr>
+  <tr><td>Total</td><td colspan="5" class="r">${scoreDisp(m,i)} (${oversFmt(i.balls)})&nbsp;&nbsp;${crr}</td></tr>
   </table>
   <table class="sb sbcard"><tr class="sbhead"><th>Bowler</th><th class="r">O</th><th class="r">M</th><th class="r">R</th><th class="r">W</th><th class="r">ER</th></tr>
   ${i.bowlers.map(b=>`<tr><td>${esc(b.name)}</td><td class="r">${oversFmt(b.balls)}</td><td class="r">${b.maidens||0}</td><td class="r">${b.runs}</td><td class="r">${b.wickets}</td><td class="r">${econ(b.runs,b.balls)}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">No bowler yet</td></tr>'}
@@ -1155,7 +1160,7 @@ function scorecardHtml(m){
     +`</div>`;
   s+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 2px">
     <div><b>${esc(x.battingTeam)}</b> <span class="muted">${innLbl[m.innings.slice(0,boardInn+1).filter(z=>z.battingTeam===x.battingTeam).length-1]} Inn</span>
-    <div style="font-size:26px;font-weight:700;color:#2e7d32">${x.score}-${x.wickets} <span style="font-size:16px;color:#616161">${oversFmt(x.balls)}</span></div></div></div>`;
+    <div style="font-size:26px;font-weight:700;color:#2e7d32">${scoreDisp(m,x)} <span style="font-size:16px;color:#616161">${oversFmt(x.balls)}</span></div></div></div>`;
   const batted=x.batters.filter(b=>b.batted||b.balls>0||b.runs>0||b.out);
   const yet=x.batters.filter((b,idx)=>!(b.batted||b.balls>0||b.runs>0||b.out)&&!/Player \d+$/.test(b.name)&&x.batters.findIndex(o=>o.name===b.name)===idx);
   s+=`<div style="display:flex;justify-content:space-between;gap:8px;padding:10px 2px;background:#e8f0e8;font-weight:600">
@@ -1168,7 +1173,7 @@ function scorecardHtml(m){
     <span style="width:52px">${sr(b.runs,b.balls)}</span></div></div>`).join('');
   const ex=x.extras,exTot=(ex.b||0)+(ex.lb||0)+(ex.wd||0)+(ex.nb||0)+(ex.p||0);
   s+=`<div style="padding:14px 2px;border-bottom:1px solid #e0e0e0">Extras: <b>${exTot}</b> <span class="muted">${ex.b||0}b, ${ex.lb||0}lb, ${ex.wd||0}wd, ${ex.nb||0}nb${ex.p?', '+ex.p+'p':''}</span></div>`;
-  s+=`<div style="padding:14px 2px;border-bottom:1px solid #e0e0e0"><b>Total</b> <b>${x.score}-${x.wickets}</b> <span class="muted">(${oversFmt(x.balls)} Ov, RR ${x.balls?(x.score/(x.balls/6)).toFixed(2):'0.00'})</span></div>`;
+  s+=`<div style="padding:14px 2px;border-bottom:1px solid #e0e0e0"><b>Total</b> <b>${scoreDisp(m,x)}</b> <span class="muted">(${oversFmt(x.balls)} Ov, RR ${x.balls?(x.score/(x.balls/6)).toFixed(2):'0.00'})</span></div>`;
   if(yet.length)s+=`<div style="letter-spacing:1px;margin:18px 0 8px;font-weight:800;color:#1b5e20;font-size:16px">YET TO BAT</div>`
     +`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">`
     +yet.map(b=>`<div style="font-size:15px">${esc(b.name)}</div>`).join('')+`</div>`;
@@ -1293,7 +1298,7 @@ function vEditMatch(){
   html+=`<div style="display:flex;gap:8px;margin-bottom:12px">${[0,1,2,3].map(ii=>`<button onclick="openEditInn(${ii})" style="flex:1;padding:12px;border:0;border-radius:8px;font-size:15px;background:${editInn===ii?'#3d7a33':'#e0e0e0'};color:${editInn===ii?'#fff':'#212121'}">${['1st','2nd','3rd','4th'][ii]} Inn</button>`).join('')}</div>`;
   m.innings.forEach((x,ii)=>{
     if(ii!==editInn)return;
-    html+=`<div class="teambar" style="border-radius:8px 8px 0 0"><span>${esc(x.battingTeam)}</span><span id="em-head-${ii}">${x.score}-${x.wickets} (${oversFmt(x.balls)})</span></div>
+    html+=`<div class="teambar" style="border-radius:8px 8px 0 0"><span>${esc(x.battingTeam)}</span><span id="em-head-${ii}">${scoreDisp(m,x)} (${oversFmt(x.balls)})</span></div>
     <div class="card" style="border-radius:0 0 8px 8px">
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap"><span>Score</span>${num('em-score-'+ii,x.score)}<span>Wickets</span>${num('em-wk-'+ii,x.wickets)}<span>Balls</span>${num('em-balls-'+ii,x.balls)}</div>
     <table class="sb"><tr class="sbhead"><th style="text-align:center">In At</th><th style="width:28%">Batsman</th><th style="text-align:center">R</th><th style="text-align:center">B</th><th style="text-align:center">4s</th><th style="text-align:center">6s</th><th style="text-align:center">Out</th></tr>`;
@@ -1487,7 +1492,7 @@ function saveEditMatch(resume){
 }
 function shareMatch(){
   const m=cur(),i=inn(m);
-  const txt=`${m.teamA} v/s ${m.teamB}\n${i.battingTeam} ${i.score}-${i.wickets} (${oversFmt(i.balls)} ov)${m.status==='done'?'\n'+m.result:''}\nhttps://cricket-scorer-baf.pages.dev`;
+  const txt=`${m.teamA} v/s ${m.teamB}\n${i.battingTeam} ${scoreDisp(m,i)} (${oversFmt(i.balls)} ov)${m.status==='done'?'\n'+m.result:''}\nhttps://cricket-scorer-baf.pages.dev`;
   if(navigator.share)navigator.share({title:'Cricket Scorer',text:txt}).catch(()=>{});
   else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>alert('Score copied'));
 }
@@ -1508,7 +1513,7 @@ function vScore(){
   html+=`<div class="card"><div style="display:flex;justify-content:space-between">
     <div>${esc(i.battingTeam)}, ${innName} inning</div><div>CRR</div></div>
     <div style="display:flex;justify-content:space-between;align-items:flex-end">
-    <div class="bigscore">${i.score} - ${i.wickets} <span>(${oversFmt(i.balls)})</span></div><div>${crr}</div></div>
+    <div class="bigscore">${scoreDisp(m,i)} <span>(${oversFmt(i.balls)})</span></div><div>${crr}</div></div>
     ${chase?`<div class="muted">${chase}${target?' • Target '+target:''}</div>`:''}
     ${m.format==='Test'?`<div class="muted">${m.overs} overs/day • ${m.sessOvers} overs/session</div>`:''}
     </div>`;
@@ -1654,10 +1659,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798716026 -->
+<!-- build 1798716092 -->
 <script>
 (function(){
-  var BUILD='1798716026';
+  var BUILD='1798716092';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
