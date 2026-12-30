@@ -795,20 +795,50 @@ function closePartnership(i){
 }
 function retire(){
   const m=cur(),i=inn(m);if(i.done)return;
+  const s=i.batters[i.striker],n=i.batters[i.nonStriker];
+  const notOut=i.batters.filter((b,idx)=>!b.out&&idx!==i.striker&&idx!==i.nonStriker);
+  modal(`<h3 style="color:#2e7d32">Select player to retire</h3>
+  <label style="display:flex;gap:12px;align-items:center;padding:12px 0;font-size:17px"><input type="radio" name="retWho" value="striker" checked style="width:24px;height:24px;accent-color:#2e7d32">${esc(s.name)}</label>
+  <label style="display:flex;gap:12px;align-items:center;padding:12px 0;font-size:17px"><input type="radio" name="retWho" value="nonStriker" style="width:24px;height:24px;accent-color:#2e7d32">${esc(n.name)}</label>
+  <div style="color:#2e7d32;margin:16px 0 6px;font-size:17px">Replaced by?</div>
+  <div style="position:relative"><input id="retBy" class="txt" placeholder="" autocomplete="off"
+    onfocus="showSuggest(this,${JSON.stringify(notOut.map(b=>b.name))})" oninput="showSuggest(this,${JSON.stringify(notOut.map(b=>b.name))})"></div>
+  <button class="btn" onclick="doRetire()">Done</button>
+  <button class="btn alt" onclick="closeModal()">Cancel</button>`);
+}
+function doRetire(){
+  const m=cur(),i=inn(m);
+  const who=document.querySelector('input[name=retWho]:checked').value;
+  const name=document.getElementById('retBy').value.trim();
+  if(!name){alert('Replaced by select koro');return}
   snapshot(i);
-  const bat=i.batters[i.striker];bat.how='retired not out';
+  const idx=who==='striker'?i.striker:i.nonStriker;
+  i.batters[idx].how='retired not out';
   closePartnership(i);
-  if(i.nextBatter>=m.pp){alert('No more batters');return}
-  i.striker=i.nextBatter++;i.batters[i.striker].batted=true;
-  save();render();
+  let ni=i.batters.findIndex(b=>b.name===name);
+  if(ni<0){i.batters.push({name,runs:0,balls:0,fours:0,sixes:0,out:false,how:'',batted:true});ni=i.batters.length-1}
+  i.batters[ni].batted=true;i.batters[ni].out=false;i.batters[ni].how='';
+  if(who==='striker')i.striker=ni;else i.nonStriker=ni;
+  if(i.nextBatter<=ni)i.nextBatter=ni+1;
+  closeModal();save();render();
 }
 function partnershipsModal(){
   const m=cur(),i=inn(m);
-  modal(`<h3>Partnerships</h3>`+(i.partnerships.length?
-    `<table><tr><th>Batsmen</th><th class="r">Runs</th><th class="r">Balls</th></tr>`+
-    i.partnerships.map(p=>`<tr><td>${esc(p.a)} & ${esc(p.b)}${p.closed?'':' *'}</td><td class="r"><b>${p.runs}</b></td><td class="r">${p.balls}</td></tr>`).join('')+'</table>'
-    :'<div class="empty">No partnership yet.</div>')+
-    `<button class="btn alt" onclick="closeModal()">Close</button>`);
+  const exTot=(i.extras.b||0)+(i.extras.lb||0)+(i.extras.wd||0)+(i.extras.nb||0)+(i.extras.p||0);
+  const rows=i.partnerships.map(p=>{
+    const a=i.batters.find(b=>b.name===p.a),b=i.batters.find(b=>b.name===p.b);
+    const ar=a?a.runs:0,br=b?b.runs:0,tot=Math.max(p.runs,1);
+    return `<div style="margin:14px 0">
+      <div style="display:flex;justify-content:space-between;font-size:15px"><span>${esc(p.a)}</span><span>${esc(p.b)}</span></div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <div style="flex:1;background:#eeeeee;height:26px;position:relative"><div style="position:absolute;right:0;top:0;height:26px;background:#3d7a33;color:#fff;padding:3px 8px;width:${Math.max(12,ar/tot*100)}%">${ar}</div></div>
+        <div style="text-align:center;min-width:56px"><b style="font-size:22px">${p.runs}</b><div class="muted">(${p.balls})</div></div>
+        <div style="flex:1;background:#eeeeee;height:26px;position:relative"><div style="position:absolute;left:0;top:0;height:26px;background:#3d7a33;color:#fff;padding:3px 8px;width:${Math.max(12,br/tot*100)}%">${br}</div></div>
+      </div></div>`;
+  }).join('');
+  modal(`<h3>Partnerships</h3>`+(rows||'<div class="empty">No partnership yet.</div>')
+    +`<div style="margin-top:10px">Extras: ${exTot}</div>
+    <button class="btn alt" onclick="closeModal()">Close</button>`);
 }
 function extrasModal(){
   const m=cur(),i=inn(m),ex=i.extras;
@@ -1614,10 +1644,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798707019 -->
+<!-- build 1798707216 -->
 <script>
 (function(){
-  var BUILD='1798707019';
+  var BUILD='1798707216';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
