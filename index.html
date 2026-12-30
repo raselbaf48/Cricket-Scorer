@@ -1114,21 +1114,21 @@ function scorecardHtml(m){
   const x=m.innings[boardInn];
   const innLbl=['1st','2nd','3rd','4th'];
   let s=`<div style="display:flex;gap:8px;overflow-x:auto;padding:12px 2px">`
-    +m.innings.map((y,i)=>`<button onclick="boardInn=${i};render()" style="flex:none;padding:12px 18px;border-radius:10px;border:1px solid #bdbdbd;font-size:15px;background:${i===boardInn?'#1565c0':'#fff'};color:${i===boardInn?'#fff':'#212121'}">${esc(y.battingTeam)} ${innLbl[i]} Inn</button>`).join('')
+    +m.innings.map((y,i)=>`<button onclick="boardInn=${i};render()" style="flex:none;padding:12px 18px;border-radius:10px;border:1px solid #bdbdbd;font-size:15px;background:${i===boardInn?'#1565c0':'#fff'};color:${i===boardInn?'#fff':'#212121'}">${esc(y.battingTeam)} ${innLbl[m.innings.slice(0,i+1).filter(z=>z.battingTeam===y.battingTeam).length-1]} Inn</button>`).join('')
     +`</div>`;
   s+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 2px">
-    <div><b>${esc(x.battingTeam)}</b> <span class="muted">${innLbl[boardInn]} Inn</span>
+    <div><b>${esc(x.battingTeam)}</b> <span class="muted">${innLbl[m.innings.slice(0,boardInn+1).filter(z=>z.battingTeam===x.battingTeam).length-1]} Inn</span>
     <div style="font-size:26px;font-weight:700;color:#2e7d32">${x.score}-${x.wickets} <span style="font-size:16px;color:#616161">${oversFmt(x.balls)}</span></div></div></div>`;
   const batted=x.batters.filter(b=>b.batted||b.balls>0||b.runs>0||b.out);
   const yet=x.batters.filter(b=>!(b.batted||b.balls>0||b.runs>0||b.out));
   s+=`<div style="display:flex;justify-content:space-between;gap:8px;padding:10px 2px;background:#e8f0e8;font-weight:600">
-    <div>Batsman</div><div style="display:flex;gap:18px"><span>R</span><span>B</span><span>4s</span><span>6s</span><span style="min-width:52px;text-align:right">SR</span></div></div>`;
+    <div>Batsman</div><div style="display:flex;gap:6px;text-align:right"><span style="width:38px">R</span><span style="width:38px">B</span><span style="width:30px">4s</span><span style="width:30px">6s</span><span style="width:52px">SR</span></div></div>`;
   s+=batted.map(b=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:12px 2px;border-bottom:1px solid #e0e0e0">
     <div style="min-width:0"><div style="font-size:16px">${esc(b.name)}</div>
     <div class="muted" style="font-size:13px">${b.out?esc(b.how||'out'):'Batting'}</div></div>
-    <div style="display:flex;gap:18px;align-items:center;font-size:15px">
-    <b style="font-size:17px">${b.runs}</b><span>${b.balls}</span><span>${b.fours}</span><span>${b.sixes}</span>
-    <span style="min-width:52px;text-align:right">${sr(b.runs,b.balls)}</span></div></div>`).join('');
+    <div style="display:flex;gap:6px;align-items:center;font-size:15px;text-align:right">
+    <b style="font-size:17px;width:38px">${b.runs}</b><span style="width:38px">${b.balls}</span><span style="width:30px">${b.fours}</span><span style="width:30px">${b.sixes}</span>
+    <span style="width:52px">${sr(b.runs,b.balls)}</span></div></div>`).join('');
   const ex=x.extras,exTot=(ex.b||0)+(ex.lb||0)+(ex.wd||0)+(ex.nb||0)+(ex.p||0);
   s+=`<div style="padding:14px 2px;border-bottom:1px solid #e0e0e0">Extras: <b>${exTot}</b> <span class="muted">${ex.b||0}b, ${ex.lb||0}lb, ${ex.wd||0}wd, ${ex.nb||0}nb${ex.p?', '+ex.p+'p':''}</span></div>`;
   s+=`<div style="padding:14px 2px;border-bottom:1px solid #e0e0e0"><b>Total</b> <b>${x.score}-${x.wickets}</b> <span class="muted">(${oversFmt(x.balls)} Ov, RR ${x.balls?(x.score/(x.balls/6)).toFixed(2):'0.00'})</span></div>`;
@@ -1567,10 +1567,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798705574 -->
+<!-- build 1798705725 -->
 <script>
 (function(){
-  var BUILD='1798705574';
+  var BUILD='1798705725';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
