@@ -1177,6 +1177,8 @@ function vEditMatch(){
         <input id="em-kind-${ii}-${bi}" value="${esc(b.kind||'')}" placeholder="Select" readonly onclick="kindList(${ii},${bi})" style="width:100%;padding:12px;border:1px solid #bdbdbd;border-radius:6px;background:#fff">
         <div id="em-kindlist-${ii}-${bi}"></div></div>
         <input id="em-help-${ii}-${bi}" data-kind="${esc(b.kind||'')}" onfocus="emSuggest(this,${ii})" placeholder="Who helped?" value="${esc(b.help||'')}" style="flex:1;min-width:120px;padding:9px;border:1px solid #bdbdbd;border-radius:6px;${['Catch out','Run out','Stumping'].includes(b.kind)?'':'display:none'}">
+        <input id="em-fows-${ii}-${bi}" type="number" placeholder="FOW score" value="${b.fowScore||''}" style="width:96px;padding:9px;border:1px solid #bdbdbd;border-radius:6px">
+        <input id="em-fowo-${ii}-${bi}" type="number" step="0.1" placeholder="FOW over" value="${b.fowOver||''}" style="width:88px;padding:9px;border:1px solid #bdbdbd;border-radius:6px">
         <input id="em-bowl-${ii}-${bi}" onfocus="emSuggest(this,${ii})" placeholder="Bowler" value="${esc(b.bowl||'')}" style="flex:1;min-width:120px;padding:9px;border:1px solid #bdbdbd;border-radius:6px">
         </div></td></tr>`;
     });
@@ -1322,6 +1324,24 @@ function saveEditMatch(resume){
     }
   });
   const ppt=document.getElementById('em-ppt');if(ppt){m.pp=parseInt(ppt.value)||m.pp;m.playersPerTeam=m.pp}
+  // rebuildFow
+  m.innings.forEach((x,ii)=>{
+    if(ii!==editInn)return;
+    x.batters.forEach((b,bi)=>{
+      const fs=document.getElementById('em-fows-'+ii+'-'+bi);
+      const fo=document.getElementById('em-fowo-'+ii+'-'+bi);
+      if(fs)b.fowScore=parseInt(fs.value)||0;
+      if(fo)b.fowOver=fo.value;
+    });
+    const outs=x.batters.filter(b=>b.out&&b.fowScore).sort((a,b)=>a.fowScore-b.fowScore);
+    x.fow=outs.map(b=>({name:b.name,score:b.fowScore,over:b.fowOver||''}));
+    x.partnerships=[];let prev=0;
+    outs.forEach((b,idx)=>{
+      const partner=x.batters.find(y=>y!==b&&(y.inAt||0)<=(b.inAt||0)&&!outs.slice(0,idx).includes(y));
+      x.partnerships.push({a:b.name,b:partner?partner.name:'',runs:b.fowScore-prev,balls:0,ar:b.runs,ab:b.balls,br:partner?partner.runs:0,bb:partner?partner.balls:0});
+      prev=b.fowScore;
+    });
+  });
   // allOutEdit
   m.innings.forEach(x=>{if(x.wickets>=(m.pp||11)-1)x.done=true});
   if(m.status==='done'&&resume)m.status='live';
@@ -1481,10 +1501,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798691702 -->
+<!-- build 1798691838 -->
 <script>
 (function(){
-  var BUILD='1798691702';
+  var BUILD='1798691838';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
