@@ -1142,7 +1142,10 @@ function scorecardHtml(m){
   if(x.fow&&x.fow.length){
     s+=`<div class="muted" style="letter-spacing:1px;margin:22px 0 8px">FALL OF WICKETS</div>`;
     s+=`<table class="sb"><tr><th>Batter</th><th class="r">Score</th><th class="r">Over</th></tr>`
-      +x.fow.map((f,i)=>`<tr><td>${esc(f.name||f.batter||'')}</td><td class="r">${i+1}-${f.score}</td><td class="r">${f.over||''}</td></tr>`).join('')
+      +x.fow.map((f,i)=>{
+        if(typeof f==='string'){const mm=f.match(/^(\d+)-(\d+) \((.+), ([\d.]+) ov\)/);
+          return mm?`<tr><td>${esc(mm[3])}</td><td class="r">${mm[2]}-${mm[1]}</td><td class="r">${mm[4]}</td></tr>`:`<tr><td>${esc(f)}</td><td></td><td></td></tr>`}
+        return `<tr><td>${esc(f.name||'')}</td><td class="r">${i+1}-${f.score}</td><td class="r">${f.over||''}</td></tr>`}).join('')
       +`</table>`;
   }
   if(x.partnerships&&x.partnerships.length){
@@ -1567,10 +1570,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798705725 -->
+<!-- build 1798705815 -->
 <script>
 (function(){
-  var BUILD='1798705725';
+  var BUILD='1798705815';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
