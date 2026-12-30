@@ -1553,6 +1553,23 @@ function vStats(){
     :'<div class="empty">No stats yet.</div>'}</div>`;
 }
 if(window.CricketScorerDownloader)document.body.classList.add('native');
+// autoMergeTeams
+(function(){let changed=false;
+  DB.teams.slice().forEach(t=>{
+    const longer=DB.teams.find(o=>o!==t&&o.name.toLowerCase().startsWith(t.name.toLowerCase()+' '));
+    if(longer){
+      longer.players=[...new Set([...longer.players,...t.players])];
+      DB.teams=DB.teams.filter(o=>o!==t);
+      DB.matches.forEach(m=>{
+        if(m.teamA===t.name)m.teamA=longer.name;if(m.teamB===t.name)m.teamB=longer.name;
+        if(m.winner===t.name)m.winner=longer.name;
+        if(m.toss)m.toss=m.toss.split(t.name).join(longer.name);
+        if(m.result)m.result=m.result.split(t.name).join(longer.name);
+        m.innings.forEach(x=>{if(x.battingTeam===t.name)x.battingTeam=longer.name;if(x.bowlingTeam===t.name)x.bowlingTeam=longer.name});
+      });changed=true;
+    }});
+  if(changed)save();
+})();
 applyTheme();importFromHash();render();
 </script><script>
 // In-app update check (native shell): popup like other apps.
@@ -1589,10 +1606,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798706541 -->
+<!-- build 1798706619 -->
 <script>
 (function(){
-  var BUILD='1798706541';
+  var BUILD='1798706619';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
