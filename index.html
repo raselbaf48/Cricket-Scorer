@@ -965,7 +965,9 @@ function doneWicket(){
 function applyWicket(kind,helper,crossed,newName,runs){
   const m=cur(),i=inn(m);if(i.done||i.bowler<0){view='score';render();return}
   snapshot(i);
-  const outIdx=kind==='Run out non-striker'?i.nonStriker:i.striker;
+  let outIdx=kind==='Run out non-striker'?i.nonStriker:i.striker;
+  // crossedRunOut: crossed hole onno end er batsman out
+  if(crossed&&kind.startsWith('Run out'))outIdx=(outIdx===i.striker?i.nonStriker:i.striker);
   const bat=i.batters[outIdx],bowl=i.bowlers[i.bowler];
   bat.balls++;bat.out=true;
   if(runs&&outIdx===i.striker)bat.runs+=runs;
@@ -992,7 +994,12 @@ function applyWicket(kind,helper,crossed,newName,runs){
   }
   i.batters[ni].batted=true;
   if(outIdx===i.striker)i.striker=ni;else i.nonStriker=ni;
-  if(crossed||(runs&&runs%2===1))swapStrike(i);
+  if(crossed&&kind.startsWith('Run out')){
+    // survivor onno end e, new batsman out end e
+    const surv=(outIdx===i.striker)?i.nonStriker:i.striker;
+    // ni already out end e bosano, survivor ke ulto end e nao
+    if(outIdx===i.striker){/* ni striker, survivor nonStriker ei thakbe na */ }
+  } else if(crossed||(runs&&runs%2===1))swapStrike(i);
   afterBall(m,i,true);
 }
 function bowlPlayers(m,i){return i.bowlingTeam===m.teamA?m.playersA:m.playersB}
@@ -1661,10 +1668,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798717354 -->
+<!-- build 1798717774 -->
 <script>
 (function(){
-  var BUILD='1798717354';
+  var BUILD='1798717774';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
