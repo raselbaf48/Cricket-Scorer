@@ -886,7 +886,8 @@ function runOutRuns(r){
   i.thisOver.push(r+'W');i.overRuns+=r;
   trackPartnership(i,r,true);closePartnership(i);
   if(r%2===1)swapStrike(i);
-  if(i.wickets>=m.pp-1){i.done=true;afterBall(m,i,true,true);return}
+  const realCount=i.batters.filter(b=>!/Player \d+$/.test(b.name)).length;
+  if(i.wickets>=Math.min(m.pp,realCount)-1){i.done=true;afterBall(m,i,true,true);return}
   i.striker=i.nextBatter++;i.batters[i.striker].batted=true;
   afterBall(m,i,true);
 }
@@ -1156,7 +1157,7 @@ function scorecardHtml(m){
     <div><b>${esc(x.battingTeam)}</b> <span class="muted">${innLbl[m.innings.slice(0,boardInn+1).filter(z=>z.battingTeam===x.battingTeam).length-1]} Inn</span>
     <div style="font-size:26px;font-weight:700;color:#2e7d32">${x.score}-${x.wickets} <span style="font-size:16px;color:#616161">${oversFmt(x.balls)}</span></div></div></div>`;
   const batted=x.batters.filter(b=>b.batted||b.balls>0||b.runs>0||b.out);
-  const yet=x.batters.filter(b=>!(b.batted||b.balls>0||b.runs>0||b.out));
+  const yet=x.batters.filter((b,idx)=>!(b.batted||b.balls>0||b.runs>0||b.out)&&!/Player \d+$/.test(b.name)&&x.batters.findIndex(o=>o.name===b.name)===idx);
   s+=`<div style="display:flex;justify-content:space-between;gap:8px;padding:10px 2px;background:#e8f0e8;font-weight:600">
     <div>Batsman</div><div style="display:flex;gap:6px;text-align:right"><span style="width:38px">R</span><span style="width:38px">B</span><span style="width:30px">4s</span><span style="width:30px">6s</span><span style="width:52px">SR</span></div></div>`;
   s+=batted.map(b=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:12px 2px;border-bottom:1px solid #e0e0e0">
@@ -1231,10 +1232,15 @@ function vBoard(){
   $('#app').innerHTML=html;
   // swipeOvers
   let sx=0;
-  $('#app').ontouchstart=e=>{sx=e.touches[0].clientX};
-  $('#app').ontouchend=e=>{const dx=e.changedTouches[0].clientX-sx;
-    if(dx<-60&&boardTab==='sb'){boardTab='overs';render()}
-    else if(dx>60&&boardTab==='overs'){boardTab='sb';render()}};
+  const el=$('#app');
+  el.ontouchstart=e=>{sx=e.touches[0].clientX};
+  el.ontouchend=e=>{const dx=e.changedTouches[0].clientX-sx;
+    if(dx<-40&&boardTab==='sb'){boardTab='overs';render()}
+    else if(dx>40&&boardTab==='overs'){boardTab='sb';render()}};
+  el.onpointerdown=e=>{sx=e.clientX};
+  el.onpointerup=e=>{const dx=e.clientX-sx;
+    if(dx<-40&&boardTab==='sb'){boardTab='overs';render()}
+    else if(dx>40&&boardTab==='overs'){boardTab='sb';render()}};
 }
 
 function openEditInn(ii){
@@ -1648,10 +1654,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798707465 -->
+<!-- build 1798716026 -->
 <script>
 (function(){
-  var BUILD='1798707465';
+  var BUILD='1798716026';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
