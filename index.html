@@ -1230,9 +1230,9 @@ function scorecardHtml(m){
       const ba=x.batters.find(b=>b.name===p.a),bb=x.batters.find(b=>b.name===p.b);
       if(ba&&bb&&ba.out&&!bb.out){p={...p,a:p0.b,b:p0.a,ar:p0.br,br:p0.ar,ab:p0.bb,bb:p0.ab}}
       return `<div style="display:flex;justify-content:space-between;padding:10px 2px;border-bottom:1px solid #e0e0e0">
-      <div>${esc(p.a||'')}<div class="muted">${p.ar!=null?p.ar:((x.batters.find(b=>b.name===p.a)||{}).runs||0)} (${p.ab!=null?p.ab:((x.batters.find(b=>b.name===p.a)||{}).balls||0)})</div></div>
+      <div>${esc(p.a||'')}<div class="muted">${p.ar!=null?p.ar+' ('+(p.ab||0)+')':'-'}</div></div>
       <div style="text-align:center"><b style="color:#e65100">${p.runs||0}</b> <span class="muted">(${p.balls||0})</span></div>
-      <div style="text-align:right">${esc(p.b||'')}<div class="muted">${p.br!=null?p.br:((x.batters.find(b=>b.name===p.b)||{}).runs||0)} (${p.bb!=null?p.bb:((x.batters.find(b=>b.name===p.b)||{}).balls||0)})</div></div></div>`}).join('');
+      <div style="text-align:right">${esc(p.b||'')}<div class="muted">${p.br!=null?p.br+' ('+(p.bb||0)+')':'-'}</div></div></div>`}).join('');
   }
   return s;
 }
@@ -1688,10 +1688,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798721658 -->
+<!-- build 1798721739 -->
 <script>
 (function(){
-  var BUILD='1798721658';
+  var BUILD='1798721739';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
