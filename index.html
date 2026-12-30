@@ -1225,19 +1225,29 @@ function scorecardHtml(m){
   }
   if(x.partnerships&&x.partnerships.length){
     s+=`<div style="letter-spacing:1px;margin:22px 0 8px;font-weight:800;color:#1b5e20;font-size:16px">PARTNERSHIPS</div>`;
-    // derivePartRuns
-    const cum={},cumB={};
+    // derivePartRuns v2
+    const seen={};
     x.partnerships.forEach(pp=>{
-      if(pp.aStart!=null&&pp.ar!=null){cum[pp.a]=(cum[pp.a]||0)+pp.ar;cum[pp.b]=(cum[pp.b]||0)+pp.br;cumB[pp.a]=(cumB[pp.a]||0)+(pp.ab||0);cumB[pp.b]=(cumB[pp.b]||0)+(pp.bb||0);return}
+      if(pp.aStart!=null&&pp.ar!=null)return;
       const ba=x.batters.find(b=>b.name===pp.a),bb=x.batters.find(b=>b.name===pp.b);
-      if(ba&&ba.out&&(!bb||!bb.out)){pp.ar=Math.max(0,ba.runs-(cum[pp.a]||0));pp.br=Math.max(0,(pp.runs||0)-pp.ar)}
-      else if(bb&&bb.out){pp.br=Math.max(0,bb.runs-(cum[pp.b]||0));pp.ar=Math.max(0,(pp.runs||0)-pp.br)}
-      else{pp.ar=pp.runs||0;pp.br=0}
-      if(ba&&ba.out&&(!bb||!bb.out)){pp.ab=Math.max(0,ba.balls-(cumB[pp.a]||0));pp.bb=Math.max(0,(pp.balls||0)-pp.ab)}
-      else if(bb&&bb.out){pp.bb=Math.max(0,bb.balls-(cumB[pp.b]||0));pp.ab=Math.max(0,(pp.balls||0)-pp.bb)}
-      else{pp.ab=pp.balls||0;pp.bb=0}
-      cum[pp.a]=(cum[pp.a]||0)+pp.ar;cum[pp.b]=(cum[pp.b]||0)+pp.br;
-      cumB[pp.a]=(cumB[pp.a]||0)+(pp.ab||0);cumB[pp.b]=(cumB[pp.b]||0)+(pp.bb||0);
+      const aNew=!seen[pp.a],bNew=!seen[pp.b];
+      if(aNew&&!bNew&&ba){pp.ar=ba.runs;pp.ab=ba.balls;pp.br=Math.max(0,(pp.runs||0)-pp.ar);pp.bb=Math.max(0,(pp.balls||0)-pp.ab)}
+      else if(bNew&&!aNew&&bb){pp.br=bb.runs;pp.bb=bb.balls;pp.ar=Math.max(0,(pp.runs||0)-pp.br);pp.ab=Math.max(0,(pp.balls||0)-pp.bb)}
+      else if(ba&&bb){pp.ar=Math.min(ba.runs,pp.runs||0);pp.ab=Math.min(ba.balls,pp.balls||0);
+        pp.br=Math.max(0,(pp.runs||0)-pp.ar);pp.bb=Math.max(0,(pp.balls||0)-pp.ab)}
+      seen[pp.a]=1;seen[pp.b]=1;
+    });
+    // cap cumulative to batter totals (extras)
+    const tot={};
+    x.partnerships.forEach(pp=>{tot[pp.a]=(tot[pp.a]||0)+(pp.ar||0);tot[pp.b]=(tot[pp.b]||0)+(pp.br||0)});
+    x.batters.forEach(b=>{
+      let excess=(tot[b.name]||0)-b.runs;
+      if(excess<=0)return;
+      for(let k=x.partnerships.length-1;k>=0&&excess>0;k--){
+        const pp=x.partnerships[k];
+        if(pp.a===b.name){const cut=Math.min(excess,pp.ar||0);pp.ar-=cut;excess-=cut}
+        if(pp.b===b.name){const cut=Math.min(excess,pp.br||0);pp.br-=cut;excess-=cut}
+      }
     });
     s+=x.partnerships.map(p0=>{
       let p={...p0};
@@ -1287,6 +1297,13 @@ function vBoard(){
     else if(dx>40&&boardTab==='overs'){boardTab='sb';render()}};
   // boardSwipeDoc
   document.ontouchstart=e=>{window._bsx=e.touches[0].clientX;window._bsy=e.touches[0].clientY};
+  document.ontouchmove=e=>{ // boardSwipeMove
+    if(view!=='board'||window._bsx==null)return;
+    const dx=e.touches[0].clientX-window._bsx,dy=e.touches[0].clientY-window._bsy;
+    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){
+      window._bsx=null;
+      if(dx<0&&boardTab==='sb'){boardTab='overs';render()}
+      else if(dx>0&&boardTab==='overs'){boardTab='sb';render()}}};
   document.ontouchend=e=>{if(view!=='board')return;
     const dx=e.changedTouches[0].clientX-window._bsx,dy=e.changedTouches[0].clientY-window._bsy;
     if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){
@@ -1709,10 +1726,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798722531 -->
+<!-- build 1798722742 -->
 <script>
 (function(){
-  var BUILD='1798722531';
+  var BUILD='1798722742';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
