@@ -938,6 +938,8 @@ function doneBowler(){
 }
 
 function vWicket(){
+  const _m=cur(),_i=inn(_m);
+  const newBatList=_i.batters.filter((b,idx)=>!b.out&&idx!==_i.striker&&idx!==_i.nonStriker&&!/Player \d+$/.test(b.name)).map(b=>b.name);
   const needHelp=['Catch out','Stumping','Run out striker','Run out non-striker'].includes(wkKind);
   $('#app').innerHTML=`<div class="mhead"><div class="row1"><button class="ic" onclick="view='score';render()">←</button><span class="ttl">Fall of wicket</span></div></div>
   <div class="sec">How wicket fall?</div>
@@ -947,11 +949,11 @@ function vWicket(){
       ${['Bowled','Catch out','Run out striker','Run out non-striker','Stumping','LBW','Hit wicket'].map(k=>`<button onclick="wkKind='${k}';wkOpen=false;render()" style="display:block;width:100%;text-align:left;background:none;border:0;font-size:16px;padding:18px 16px;cursor:pointer">${k}</button>`).join('')}
     </div>`:''}
   </div>
-  ${wkKind==='Catch out'?`<button class="chk ${wkCrossed?'on':''}" onclick="wkCrossed=!wkCrossed;render()" style="margin:10px 0"><span class="box">${wkCrossed?'✓':''}</span>Did batsmen crossed?</button>`:''}
+  ${['Catch out','Run out striker','Run out non-striker'].includes(wkKind)?`<button class="chk ${wkCrossed?'on':''}" onclick="wkCrossed=!wkCrossed;render()" style="margin:10px 0"><span class="box">${wkCrossed?'✓':''}</span>Did batsmen crossed?</button>`:''}
   ${needHelp?`<div class="sec">Who helped?</div>
   <input id="wkHelp" class="uinput" style="margin-bottom:8px">`:''}
   <div class="sec">New batsman</div>
-  <input id="wkNew" class="uinput" style="border-bottom:2px solid #3d7a33">
+  <div style="position:relative"><input id="wkNew" class="uinput" style="border-bottom:2px solid #3d7a33" autocomplete="off" onfocus="showSuggest(this,window._newBatList)" oninput="showSuggest(this,window._newBatList)"></div><script>window._newBatList=${JSON.stringify(newBatList)}<\/script>
   <button class="btn" onclick="doneWicket()" style="padding:17px;font-size:17px;font-weight:500;border-radius:8px;margin-top:34px">Done</button>`;
 }
 function doneWicket(){
@@ -1659,10 +1661,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798716178 -->
+<!-- build 1798716722 -->
 <script>
 (function(){
-  var BUILD='1798716178';
+  var BUILD='1798716722';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
