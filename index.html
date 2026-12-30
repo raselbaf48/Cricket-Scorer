@@ -1081,17 +1081,17 @@ function vEditMatch(){
         <div style="position:relative;flex:1">
         <input id="em-kind-${ii}-${bi}" value="${esc(b.kind||'')}" placeholder="Select" readonly onclick="kindList(${ii},${bi})" style="width:100%;padding:12px;border:1px solid #bdbdbd;border-radius:6px;background:#fff">
         <div id="em-kindlist-${ii}-${bi}"></div></div>
-        <input id="em-help-${ii}-${bi}" data-kind="${esc(b.kind||'')}" onfocus="emSuggest(this,${ii})" placeholder="Who helped?" value="${esc(b.help||'')}" style="flex:1;min-width:120px;padding:9px;border:1px solid #bdbdbd;border-radius:6px">
+        <input id="em-help-${ii}-${bi}" data-kind="${esc(b.kind||'')}" onfocus="emSuggest(this,${ii})" placeholder="Who helped?" value="${esc(b.help||'')}" style="flex:1;min-width:120px;padding:9px;border:1px solid #bdbdbd;border-radius:6px;${['Catch out','Run out','Stumping'].includes(b.kind)?'':'display:none'}">
         <input id="em-bowl-${ii}-${bi}" onfocus="emSuggest(this,${ii})" placeholder="Bowler" value="${esc(b.bowl||'')}" style="flex:1;min-width:120px;padding:9px;border:1px solid #bdbdbd;border-radius:6px">
         </div></td></tr>`;
     });
     html+=`</table>
     <div style="display:flex;gap:8px;margin-top:10px"><input id="em-new-${ii}" placeholder="Add player name" style="flex:1;padding:10px;border:1px solid #bdbdbd;border-radius:6px">
     <button class="btn" style="width:auto;padding:10px 22px" onclick="addEditPlayer(${ii})">Add</button></div>
-    <table class="sb" style="margin-top:14px"><tr class="sbhead"><th>Bowler</th><th class="r">Overs</th><th class="r">M</th><th class="r">R</th><th class="r">W</th></tr>`;
+    <table class="sb" style="margin-top:14px;table-layout:fixed"><tr class="sbhead"><th style="width:38%">Bowler</th><th class="r">Overs</th><th class="r">M</th><th class="r">R</th><th class="r">W</th></tr>`;
     x.bowlers.forEach((b,bi)=>{
-      html+=`<tr><td style="font-weight:600">${esc(b.name)}</td>
-      <td class="r"><input id="em-wb-${ii}-${bi}" type="number" step="0.1" min="0" value="${oversFmt(b.balls)}" style="width:52px;padding:7px 2px;border:1px solid #bdbdbd;border-radius:6px;font-size:15px;text-align:center"></td><td class="r">${num('em-wm-'+ii+'-'+bi,b.maidens||0)}</td>
+      html+=`<tr><td style="font-weight:600;white-space:nowrap;font-size:14px">${esc(b.name)}</td>
+      <td class="r"><input id="em-wb-${ii}-${bi}" type="number" step="0.1" min="0" value="${b.balls?oversFmt(b.balls):''}" placeholder="0" style="width:52px;padding:7px 2px;border:1px solid #bdbdbd;border-radius:6px;font-size:15px;text-align:center"></td><td class="r">${num('em-wm-'+ii+'-'+bi,b.maidens||0)}</td>
       <td class="r">${num('em-wr-'+ii+'-'+bi,b.runs)}</td><td class="r">${num('em-ww-'+ii+'-'+bi,b.wickets)}</td></tr>`;
     });
     html+=`</table>
@@ -1385,10 +1385,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798688924 -->
+<!-- build 1798688991 -->
 <script>
 (function(){
-  var BUILD='1798688924';
+  var BUILD='1798688991';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
