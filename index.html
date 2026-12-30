@@ -1233,8 +1233,12 @@ function scorecardHtml(m){
       const aNew=!seen[pp.a],bNew=!seen[pp.b];
       if(aNew&&!bNew&&ba){pp.ar=ba.runs;pp.ab=ba.balls;pp.br=Math.max(0,(pp.runs||0)-pp.ar);pp.bb=Math.max(0,(pp.balls||0)-pp.ab)}
       else if(bNew&&!aNew&&bb){pp.br=bb.runs;pp.bb=bb.balls;pp.ar=Math.max(0,(pp.runs||0)-pp.br);pp.ab=Math.max(0,(pp.balls||0)-pp.bb)}
-      else if(ba&&bb){pp.ar=Math.min(ba.runs,pp.runs||0);pp.ab=Math.min(ba.balls,pp.balls||0);
-        pp.br=Math.max(0,(pp.runs||0)-pp.ar);pp.bb=Math.max(0,(pp.balls||0)-pp.ab)}
+      else if(ba&&bb){
+        const fowNames=(x.fow||[]).map(f=>typeof f==='string'?(f.match(/\((.+),/)||[])[1]:f.name);
+        if(fowNames[0]===pp.b){pp.br=bb.runs;pp.bb=bb.balls;pp.ar=Math.max(0,(pp.runs||0)-pp.br);pp.ab=Math.max(0,(pp.balls||0)-pp.bb)}
+        else{pp.ar=ba.runs;pp.ab=ba.balls;pp.br=Math.max(0,(pp.runs||0)-pp.ar);pp.bb=Math.max(0,(pp.balls||0)-pp.ab)}
+        if(false){pp.ar=Math.min(ba.runs,pp.runs||0);pp.ab=Math.min(ba.balls,pp.balls||0);
+        pp.br=Math.max(0,(pp.runs||0)-pp.ar);pp.bb=Math.max(0,(pp.balls||0)-pp.ab)}}
       seen[pp.a]=1;seen[pp.b]=1;
     });
     // cap cumulative to batter totals (extras)
@@ -1288,31 +1292,6 @@ function vBoard(){
     if(!html.includes('Ov '))html+='<div class="empty">No completed over yet.</div>';
   }
   $('#app').innerHTML=html;
-  // swipeOvers
-  let sx=0;
-  const el=$('#app');
-  el.ontouchstart=e=>{sx=e.touches[0].clientX};
-  el.ontouchend=e=>{const dx=e.changedTouches[0].clientX-sx;
-    if(dx<-40&&boardTab==='sb'){boardTab='overs';render()}
-    else if(dx>40&&boardTab==='overs'){boardTab='sb';render()}};
-  // boardSwipeDoc
-  document.ontouchstart=e=>{window._bsx=e.touches[0].clientX;window._bsy=e.touches[0].clientY};
-  document.ontouchmove=e=>{ // boardSwipeMove
-    if(view!=='board'||window._bsx==null)return;
-    const dx=e.touches[0].clientX-window._bsx,dy=e.touches[0].clientY-window._bsy;
-    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){
-      window._bsx=null;
-      if(dx<0&&boardTab==='sb'){boardTab='overs';render()}
-      else if(dx>0&&boardTab==='overs'){boardTab='sb';render()}}};
-  document.ontouchend=e=>{if(view!=='board')return;
-    const dx=e.changedTouches[0].clientX-window._bsx,dy=e.changedTouches[0].clientY-window._bsy;
-    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){
-      if(dx<0&&boardTab==='sb'){boardTab='overs';render()}
-      else if(dx>0&&boardTab==='overs'){boardTab='sb';render()}}};
-  el.onpointerdown=e=>{sx=e.clientX};
-  el.onpointerup=e=>{const dx=e.clientX-sx;
-    if(dx<-40&&boardTab==='sb'){boardTab='overs';render()}
-    else if(dx>40&&boardTab==='overs'){boardTab='sb';render()}};
 }
 
 function openEditInn(ii){
@@ -1726,10 +1705,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798722742 -->
+<!-- build 1798722926 -->
 <script>
 (function(){
-  var BUILD='1798722742';
+  var BUILD='1798722926';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
