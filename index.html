@@ -202,7 +202,7 @@ table.sbcard{font-size:14px}
 const KEY='cricketScorer.v1';
 let DB=JSON.parse(localStorage.getItem(KEY)||'{"matches":[],"teams":[]}');if(!DB.teams)DB.teams=[];
 let view='new', curId=null, tossWinner='A', optChoice='bat', advOpen=false, fmt='';window._ov='';
-let extraSel=null, boardTab='sb', editInn=0, boardInn=0, pendingMatch=null, wkKind='Bowled', wkCrossed=false, wkRuns=0, teamIdx=null, playerEditIdx=null, statsName='', statsTab='Batting', wkOpen=false;
+let extraSel={},wkExtra=null, boardTab='sb', editInn=0, boardInn=0, pendingMatch=null, wkKind='Bowled', wkCrossed=false, wkRuns=0, teamIdx=null, playerEditIdx=null, statsName='', statsTab='Batting', wkOpen=false;
 let SET=JSON.parse(localStorage.getItem('cricketScorer.set')||'{"pp":11,"nb":true,"nbRe":true,"nbRun":1,"wd":true,"wdRe":true,"wdRun":1}');
 function saveSet(){localStorage.setItem('cricketScorer.set',JSON.stringify(SET))}
 const $=s=>document.querySelector(s);
@@ -879,9 +879,11 @@ function tapRun(r){
   // allOutTap
   {const m0=cur(),i0=m0&&inn(m0);
    if(i0&&i0.wickets>0&&(i0.done||i0.wickets>=Math.max(2,m0.pp||11)-1)){i0.done=true;save();render();return}}const m0=cur();if(m0&&inn(m0).pendingBowler){view='bowler';render();return}
-  const sel=extraSel;extraSel=null;
-  if(sel==='wk'){wkRuns=r;wkKind=r>0?'Run out striker':'Bowled';view='wicket';render();return}
-  if(sel){ball(sel,r);return}
+  const sel=extraSel;extraSel={};
+  const keys=Object.keys(sel);
+  if(sel.wk){wkRuns=r;wkExtra=keys.filter(k=>k!=='wk')[0]||null;
+    wkKind=r>0?'Run out striker':'Bowled';view='wicket';render();return}
+  if(keys.length){ball(keys[0],r);return}
   ball('run',r);
 }
 function runOutRuns(r){
@@ -980,7 +982,14 @@ function applyWicket(kind,helper,crossed,newName,runs){
     'Run out striker':`run out${helper?' ('+helper+')':''}`,'Run out non-striker':`run out${helper?' ('+helper+')':''}`,
     'Stumping':`st ${helper||'?'} b ${bowl.name}`,'LBW':`lbw b ${bowl.name}`,'Hit wicket':`hit wicket b ${bowl.name}`};
   bat.how=howMap[kind]||kind.toLowerCase();
-  i.score+=runs||0;i.wickets++;i.balls++;bowl.balls++;bowl.runs+=runs||0;
+  // wkExtraApply
+  let extraRuns=0;
+  if(wkExtra==='wd'){extraRuns=(m.set?m.set.wdRun:1);i.extras.wd+=extraRuns}
+  if(wkExtra==='nb'){extraRuns=(m.set?m.set.nbRun:1);i.extras.nb+=extraRuns}
+  if(wkExtra==='b')i.extras.b+=runs||0;
+  if(wkExtra==='lb')i.extras.lb+=runs||0;
+  i.score+=(runs||0)+extraRuns;i.wickets++;i.balls++;bowl.balls++;bowl.runs+=(runs||0)+extraRuns;
+  wkExtra=null;
   if(!kind.startsWith('Run out'))bowl.wickets++;
   i.fow.push(`${scoreDisp(m,i)} (${bat.name}, ${oversFmt(i.balls)} ov)`);
   i.thisOver.push(runs?runs+'W':'W');i.overRuns+=runs||0;
@@ -1528,7 +1537,7 @@ function vScore(){
     </div>`;
   if(m.status==='done')html+=`<div class="result">🏆 ${esc(m.result)}</div>`;
   if(!i.done){
-    const chk=(key,label)=>`<button class="chk ${extraSel===key?'on':''}" onclick="extraSel=extraSel==='${key}'?null:'${key}';render()"><span class="box">${extraSel===key?'✓':''}</span>${label}</button>`;
+    const chk=(key,label)=>`<button class="chk ${extraSel[key]?'on':''}" onclick="extraSel['${key}']=!extraSel['${key}'];if(!extraSel['${key}'])delete extraSel['${key}'];render()"><span class="box">${extraSel[key]?'✓':''}</span>${label}</button>`;
     html+=`<div class="card"><table class="sb">
     <tr><th>Batsman</th><th class="r">R</th><th class="r">B</th><th class="r">4s</th><th class="r">6s</th><th class="r">SR</th></tr>
     <tr><td class="strike" onclick="changeName('striker')" style="cursor:pointer">${esc(bat.name)}*</td><td class="r">${bat.runs}</td><td class="r">${bat.balls}</td><td class="r">${bat.fours}</td><td class="r">${bat.sixes}</td><td class="r">${sr(bat.runs,bat.balls)}</td></tr>
@@ -1668,10 +1677,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798719750 -->
+<!-- build 1798720135 -->
 <script>
 (function(){
-  var BUILD='1798719750';
+  var BUILD='1798720135';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
