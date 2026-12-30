@@ -1025,6 +1025,24 @@ function inningsCard(m,i,title){
   ${i.fow.length?`<p class="muted" style="padding:0 12px">Fall of wickets: ${i.fow.map(esc).join(' • ')}</p>`:''}
   </div></div>`;
 }
+function matchStatusLine(m){
+  const i=m.innings[m.innings.length-1];
+  const bat=i.battingTeam,bowl=i.bowlingTeam;
+  const diff=aggScore(m,bat)-aggScore(m,bowl);
+  const n=m.innings.length;
+  if(n===1){
+    if(i.score<=30)return m.toss+'.';
+    return bat+' lead by '+i.score+' runs.';
+  }
+  if(n>=4){
+    const need=aggScore(m,bowl)-aggScore(m,bat)+1;
+    if(need>0)return bat+' need '+need+' runs to win.';
+    return bat+' lead by '+diff+' runs.';
+  }
+  if(diff<0)return bat+' trail by '+(-diff)+' runs.';
+  if(diff>0)return bat+' lead by '+diff+' runs.';
+  return 'Scores level.';
+}
 function scorecardHtml(m){
   if(boardInn>=m.innings.length)boardInn=m.innings.length-1;
   const x=m.innings[boardInn];
@@ -1037,6 +1055,8 @@ function scorecardHtml(m){
     <div style="font-size:26px;font-weight:700;color:#2e7d32">${x.score}-${x.wickets} <span style="font-size:16px;color:#616161">${oversFmt(x.balls)}</span></div></div></div>`;
   const batted=x.batters.filter(b=>b.batted||b.balls>0||b.runs>0||b.out);
   const yet=x.batters.filter(b=>!(b.batted||b.balls>0||b.runs>0||b.out));
+  s+=`<div style="display:flex;justify-content:space-between;gap:8px;padding:10px 2px;background:#e8f0e8;font-weight:600">
+    <div>Batsman</div><div style="display:flex;gap:18px"><span>R</span><span>B</span><span>4s</span><span>6s</span><span style="min-width:52px;text-align:right">SR</span></div></div>`;
   s+=batted.map(b=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:12px 2px;border-bottom:1px solid #e0e0e0">
     <div style="min-width:0"><div style="font-size:16px">${esc(b.name)}</div>
     <div class="muted" style="font-size:13px">${b.out?esc(b.how||'out'):'Batting'}</div></div>
@@ -1080,7 +1100,7 @@ function vBoard(){
     <button class="${boardTab==='overs'?'on':''}" onclick="boardTab='overs';render()">Overs</button>
   </div></div>`;
   if(boardTab==='sb'){
-    html+=`<p style="padding:6px 2px">${esc(m.toss.replace('chose to bat','opted to Bat first').replace('chose to bowl','opted to Bowl first'))}.</p>`;
+    html+=`<p style="padding:6px 2px;font-weight:600">${esc(matchStatusLine(m))}</p>`;
     if(m.status==='done')html+=`<div class="result">🏆 ${esc(m.result)}</div>`;
     html+=scorecardHtml(m);
   }else{
@@ -1461,10 +1481,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798690597 -->
+<!-- build 1798691702 -->
 <script>
 (function(){
-  var BUILD='1798690597';
+  var BUILD='1798691702';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
