@@ -939,7 +939,7 @@ function doneBowler(){
 
 function vWicket(){
   const _m=cur(),_i=inn(_m);
-  const newBatList=_i.batters.filter((b,idx)=>!b.out&&idx!==_i.striker&&idx!==_i.nonStriker&&!/Player \d+$/.test(b.name)).map(b=>b.name);
+  window._newBatList=_i.batters.filter((b,idx)=>!b.out&&idx!==_i.striker&&idx!==_i.nonStriker&&!/Player \d+$/.test(b.name)).map(b=>b.name);
   const needHelp=['Catch out','Stumping','Run out striker','Run out non-striker'].includes(wkKind);
   $('#app').innerHTML=`<div class="mhead"><div class="row1"><button class="ic" onclick="view='score';render()">←</button><span class="ttl">Fall of wicket</span></div></div>
   <div class="sec">How wicket fall?</div>
@@ -1661,10 +1661,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798716722 -->
+<!-- build 1798716823 -->
 <script>
 (function(){
-  var BUILD='1798716722';
+  var BUILD='1798716823';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
