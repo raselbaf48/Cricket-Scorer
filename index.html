@@ -41,7 +41,7 @@ td.r,th.r{text-align:right}
 .pad .wk{background:#c62828;color:#fff}.pad .ex{background:#fff3d6;color:#7a5200;font-size:15px}
 .pad .undo{background:#eceff1;color:#37474f;font-size:15px}
 .thisover{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.ball{min-width:30px;height:30px;padding:0 6px;border-radius:15px;background:#e6f2e8;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.ball{width:34px;height:34px;min-width:34px;padding:0;border-radius:50%;flex:none;background:#e6f2e8;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
 .ball{border:1.5px solid #bdbdbd;background:#fff}.ball.w{background:#c62828;color:#fff;border-color:#c62828}.ball.f{background:#43a047;color:#fff;border-color:#43a047}.ball.f5{background:#e08a3c;color:#fff;border-color:#e08a3c}
 nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #dce9de;display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;padding:11px 0 9px;background:none;border:0;font-size:13px;font-weight:700;color:#5a7260;cursor:pointer}
@@ -1532,7 +1532,7 @@ function vScore(){
     <tr><th>Bowler</th><th class="r">O</th><th class="r">M</th><th class="r">R</th><th class="r">W</th><th class="r">ER</th></tr>
     <tr><td class="strike" onclick="changeName('bowler')" style="cursor:pointer">${bowl?esc(bowl.name):'—'}</td><td class="r">${bowl?oversFmt(bowl.balls):'0.0'}</td><td class="r">${bowl?(bowl.maidens||0):0}</td><td class="r">${bowl?bowl.runs:0}</td><td class="r">${bowl?bowl.wickets:0}</td><td class="r">${bowl?econ(bowl.runs,bowl.balls):'0.00'}</td></tr>
     </table></div>
-    <div class="card"><div style="display:flex;align-items:center;gap:8px;white-space:nowrap;overflow-x:auto">This over: <span class="thisover" style="display:inline-flex;vertical-align:middle;flex:none">${i.thisOver.map(b=>`<span class="ball ${b==='W'?'w':b==='5'?'f5':(b==='4'||b==='6')?'f':''}">${esc(b)}</span>`).join('')}</span></div></div>
+    <div class="card"><div style="display:flex;align-items:center;gap:8px;white-space:nowrap;overflow-x:auto">This over: <span class="thisover" style="display:inline-flex;align-items:center;gap:6px;flex:none">${i.thisOver.map(b=>`<span class="ball ${String(b).includes('W')?'w':b==='5'?'f5':(b==='4'||b==='6')?'f':''}">${esc(b)}</span>`).join('')}</span></div></div>
     <div class="card"><div class="chkrow">
       ${!m.set||m.set.wd?chk('wd','Wide'):''}
       ${!m.set||m.set.nb?chk('nb','No Ball'):''}
@@ -1664,10 +1664,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798718584 -->
+<!-- build 1798718865 -->
 <script>
 (function(){
-  var BUILD='1798718584';
+  var BUILD='1798718865';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
