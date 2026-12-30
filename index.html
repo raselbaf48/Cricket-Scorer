@@ -290,7 +290,7 @@ function cloudSyncCS(){
     fetch(CS_CLOUD+'?key=AIzaSyA6KYu_P8_DEOxLNHmnCbRLo1tmSYqunlQ',{
       method:'PATCH',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(DB,(k,v)=>k==='photos'||k==='history'?undefined:v)},ts:{integerValue:String(Date.now())}}})
-    }).catch(()=>{});
+    }).then(r=>r.text()).then(t=>{if(t.includes('error'))syncLog('Upload failed',t.slice(0,180))}).catch(e=>syncLog('Upload failed',String(e)));
   },800);
 }
 function cloudPullCS(){
@@ -312,7 +312,7 @@ function cloudPullCS(){
 function syncNowCS(el){if(el)el.style.animation='spinCS 1s linear infinite';
   cloudSyncCS();setTimeout(cloudPullCS,900);
   setTimeout(()=>{if(el)el.style.animation=''},1600)}
-setTimeout(()=>{cloudPullCS();cloudSyncCS()},600);setInterval(cloudPullCS,20000);
+setTimeout(()=>{cloudPullCS();cloudSyncCS()},600);setInterval(cloudPullCS,8000);
 (function cleanPresets(){let changed=false;DB.teams.forEach(t=>{const b=t.players.length;t.players=t.players.filter(p=>!/Player \d+$/.test(p));if(t.players.length!==b)changed=true});if(changed)save()})();
 function cur(){return DB.matches.find(m=>m.id===curId)}
 function inn(m){return m.innings[m.innings.length-1]}
@@ -1778,10 +1778,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798725203 -->
+<!-- build 1798725297 -->
 <script>
 (function(){
-  var BUILD='1798725203';
+  var BUILD='1798725297';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
