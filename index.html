@@ -419,10 +419,16 @@ function backupData(){
     db:localStorage.getItem('cricketScorer.v1'),
     set:localStorage.getItem('cricketScorer.set'),
     theme:localStorage.getItem('csTheme')};
-  const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download='cricket-scorer-backup-'+new Date().toISOString().slice(0,10)+'.json';
-  document.body.appendChild(a);a.click();a.remove();
+  const text=JSON.stringify(data);
+  const name='cricket-scorer-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  const file=new File([text],name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    navigator.share({files:[file],title:'Cricket Scorer Backup'}).catch(()=>{});
+    return;
+  }
+  const a=document.createElement('a');
+  a.href='data:application/json;charset=utf-8,'+encodeURIComponent(text);
+  a.download=name;document.body.appendChild(a);a.click();a.remove();
 }
 function restoreData(inp){
   const f=inp.files[0];if(!f)return;
@@ -1515,10 +1521,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798691978 -->
+<!-- build 1798704904 -->
 <script>
 (function(){
-  var BUILD='1798691978';
+  var BUILD='1798704904';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
