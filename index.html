@@ -1228,7 +1228,7 @@ function scorecardHtml(m){
     // derivePartRuns
     const cum={},cumB={};
     x.partnerships.forEach(pp=>{
-      if(pp.ar!=null){cum[pp.a]=(cum[pp.a]||0)+pp.ar;cum[pp.b]=(cum[pp.b]||0)+pp.br;return}
+      if(pp.aStart!=null&&pp.ar!=null){cum[pp.a]=(cum[pp.a]||0)+pp.ar;cum[pp.b]=(cum[pp.b]||0)+pp.br;cumB[pp.a]=(cumB[pp.a]||0)+(pp.ab||0);cumB[pp.b]=(cumB[pp.b]||0)+(pp.bb||0);return}
       const ba=x.batters.find(b=>b.name===pp.a),bb=x.batters.find(b=>b.name===pp.b);
       if(ba&&ba.out&&(!bb||!bb.out)){pp.ar=Math.max(0,ba.runs-(cum[pp.a]||0));pp.br=Math.max(0,(pp.runs||0)-pp.ar)}
       else if(bb&&bb.out){pp.br=Math.max(0,bb.runs-(cum[pp.b]||0));pp.ar=Math.max(0,(pp.runs||0)-pp.br)}
@@ -1709,10 +1709,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798722253 -->
+<!-- build 1798722531 -->
 <script>
 (function(){
-  var BUILD='1798722253';
+  var BUILD='1798722531';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
