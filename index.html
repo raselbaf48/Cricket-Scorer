@@ -794,13 +794,20 @@ function trackPartnership(i,runs,legal){
   const a=i.batters[i.striker].name,b=i.batters[i.nonStriker].name;
   let cur=i.partnerships[i.partnerships.length-1];
   if(!cur||cur.closed||!((cur.a===a&&cur.b===b)||(cur.a===b&&cur.b===a))){
-    cur={a,b,runs:0,balls:0,closed:false};i.partnerships.push(cur);
+    cur={a,b,runs:0,balls:0,closed:false,
+      aStart:i.batters[i.striker].runs,bStart:i.batters[i.nonStriker].runs,
+      aBallStart:i.batters[i.striker].balls,bBallStart:i.batters[i.nonStriker].balls};
+    i.partnerships.push(cur);
   }
   cur.runs+=runs;if(legal)cur.balls++;
 }
 function closePartnership(i){
   const cur=i.partnerships[i.partnerships.length-1];
-  if(cur)cur.closed=true;
+  if(cur){cur.closed=true;
+    const ba=i.batters.find(b=>b.name===cur.a),bb=i.batters.find(b=>b.name===cur.b);
+    if(ba){cur.ar=ba.runs-(cur.aStart||0);cur.ab=ba.balls-(cur.aBallStart||0)}
+    if(bb){cur.br=bb.runs-(cur.bStart||0);cur.bb=bb.balls-(cur.bBallStart||0)}
+  }
 }
 function retire(){
   const m=cur(),i=inn(m);if(i.done)return;
@@ -1219,9 +1226,9 @@ function scorecardHtml(m){
   if(x.partnerships&&x.partnerships.length){
     s+=`<div style="letter-spacing:1px;margin:22px 0 8px;font-weight:800;color:#1b5e20;font-size:16px">PARTNERSHIPS</div>`;
     s+=x.partnerships.map(p=>`<div style="display:flex;justify-content:space-between;padding:10px 2px;border-bottom:1px solid #e0e0e0">
-      <div>${esc(p.a||'')}<div class="muted">${p.ar||0} (${p.ab||0})</div></div>
+      <div>${esc(p.a||'')}<div class="muted">${p.ar!=null?p.ar:((x.batters.find(b=>b.name===p.a)||{}).runs||0)} (${p.ab!=null?p.ab:((x.batters.find(b=>b.name===p.a)||{}).balls||0)})</div></div>
       <div style="text-align:center"><b style="color:#e65100">${p.runs||0}</b> <span class="muted">(${p.balls||0})</span></div>
-      <div style="text-align:right">${esc(p.b||'')}<div class="muted">${p.br||0} (${p.bb||0})</div></div></div>`).join('');
+      <div style="text-align:right">${esc(p.b||'')}<div class="muted">${p.br!=null?p.br:((x.batters.find(b=>b.name===p.b)||{}).runs||0)} (${p.bb!=null?p.bb:((x.batters.find(b=>b.name===p.b)||{}).balls||0)})</div></div></div>`).join('');
   }
   return s;
 }
@@ -1677,10 +1684,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798721137 -->
+<!-- build 1798721239 -->
 <script>
 (function(){
-  var BUILD='1798721137';
+  var BUILD='1798721239';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
