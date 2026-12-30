@@ -953,7 +953,7 @@ function vWicket(){
   ${needHelp?`<div class="sec">Who helped?</div>
   <input id="wkHelp" class="uinput" style="margin-bottom:8px">`:''}
   <div class="sec">New batsman</div>
-  <div style="position:relative"><input id="wkNew" class="uinput" style="border-bottom:2px solid #3d7a33" autocomplete="off" onfocus="showSuggest(this,window._newBatList)" oninput="showSuggest(this,window._newBatList)"></div><script>window._newBatList=${JSON.stringify(newBatList)}<\/script>
+  <div style="position:relative"><input id="wkNew" class="uinput" style="border-bottom:2px solid #3d7a33" autocomplete="off" onfocus="showSuggest(this,window._newBatList)" oninput="showSuggest(this,window._newBatList)"></div><script>window._newBatList=${JSON.stringify(newBatList)}
   <button class="btn" onclick="doneWicket()" style="padding:17px;font-size:17px;font-weight:500;border-radius:8px;margin-top:34px">Done</button>`;
 }
 function doneWicket(){
@@ -1661,10 +1661,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798717073 -->
+<!-- build 1798717194 -->
 <script>
 (function(){
-  var BUILD='1798717073';
+  var BUILD='1798717194';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
