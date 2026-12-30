@@ -299,10 +299,10 @@ function go(v){view=v;render()}
 
 function teamScore(m,team){
   const ins=m.innings.filter(x=>x.battingTeam===team);
-  if(!ins.length)return{score:0,wk:0,ov:'0.0'};
+  if(!ins.length)return{score:0,wk:0,ov:'0.0',disp:'0'};
   const s=ins.reduce((a,x)=>a+x.score,0),w=ins.reduce((a,x)=>a+x.wickets,0);
   const last=ins[ins.length-1];
-  return{score:s,wk:w,ov:oversFmt(last.balls)};
+  return{score:s,wk:w,ov:oversFmt(last.balls),disp:ins.map(x=>scoreDisp(m,x)).join(' & ')};
 }
 function avatar(name){
   const ini=name.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
@@ -316,8 +316,8 @@ function vMatches(){
     const toss=m.toss?m.toss.replace('chose to bat','opted to Bat first').replace('chose to bowl','opted to Bowl first')+'.':'';
     return `<div class="card" style="padding:16px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span style="color:#616161;font-size:14px">${esc(m.datetime||m.date)}</span><button onclick="editMatch('${m.id}')" style="background:none;border:0;cursor:pointer;padding:4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="#616161"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button></div>
-    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">${avatar(m.teamA)}<span style="flex:1">${esc(m.teamA)}</span><b style="font-size:19px;font-weight:500">${a.score}/${a.wk}</b><span style="color:#616161">(${a.ov})</span></div>
-    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">${avatar(m.teamB)}<span style="flex:1">${esc(m.teamB)}</span><b style="font-size:19px;font-weight:500">${b.score}/${b.wk}</b><span style="color:#616161">(${b.ov})</span></div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">${avatar(m.teamA)}<span style="flex:1">${esc(m.teamA)}</span><b style="font-size:19px;font-weight:500">${a.disp}</b><span style="color:#616161">(${a.ov})</span></div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">${avatar(m.teamB)}<span style="flex:1">${esc(m.teamB)}</span><b style="font-size:19px;font-weight:500">${b.disp}</b><span style="color:#616161">(${b.ov})</span></div>
     <div style="color:#616161;font-size:14px">${esc(m.status==='done'&&m.result?m.result:toss)}</div>
     <div style="display:flex;align-items:center;margin-top:14px">
       <button onclick="openMatch('${m.id}')" style="flex:1;background:none;border:0;font-size:15px;cursor:pointer;padding:8px">Resume</button>
@@ -1659,10 +1659,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798716092 -->
+<!-- build 1798716178 -->
 <script>
 (function(){
-  var BUILD='1798716092';
+  var BUILD='1798716178';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
