@@ -1226,15 +1226,18 @@ function scorecardHtml(m){
   if(x.partnerships&&x.partnerships.length){
     s+=`<div style="letter-spacing:1px;margin:22px 0 8px;font-weight:800;color:#1b5e20;font-size:16px">PARTNERSHIPS</div>`;
     // derivePartRuns
-    const cum={};
+    const cum={},cumB={};
     x.partnerships.forEach(pp=>{
       if(pp.ar!=null){cum[pp.a]=(cum[pp.a]||0)+pp.ar;cum[pp.b]=(cum[pp.b]||0)+pp.br;return}
       const ba=x.batters.find(b=>b.name===pp.a),bb=x.batters.find(b=>b.name===pp.b);
       if(ba&&ba.out&&(!bb||!bb.out)){pp.ar=Math.max(0,ba.runs-(cum[pp.a]||0));pp.br=Math.max(0,(pp.runs||0)-pp.ar)}
       else if(bb&&bb.out){pp.br=Math.max(0,bb.runs-(cum[pp.b]||0));pp.ar=Math.max(0,(pp.runs||0)-pp.br)}
       else{pp.ar=pp.runs||0;pp.br=0}
-      pp.ab=pp.balls||0;pp.bb=0;
+      if(ba&&ba.out&&(!bb||!bb.out)){pp.bb=Math.max(0,ba.balls-(cumB[pp.a]||0));pp.ab=Math.max(0,(pp.balls||0)-pp.bb)}
+      else if(bb&&bb.out){pp.ab=Math.max(0,bb.balls-(cumB[pp.b]||0));pp.bb=Math.max(0,(pp.balls||0)-pp.ab)}
+      else{pp.ab=pp.balls||0;pp.bb=0}
       cum[pp.a]=(cum[pp.a]||0)+pp.ar;cum[pp.b]=(cum[pp.b]||0)+pp.br;
+      cumB[pp.a]=(cumB[pp.a]||0)+(pp.ab||0);cumB[pp.b]=(cumB[pp.b]||0)+(pp.bb||0);
     });
     s+=x.partnerships.map(p0=>{
       let p={...p0};
@@ -1282,6 +1285,13 @@ function vBoard(){
   el.ontouchend=e=>{const dx=e.changedTouches[0].clientX-sx;
     if(dx<-40&&boardTab==='sb'){boardTab='overs';render()}
     else if(dx>40&&boardTab==='overs'){boardTab='sb';render()}};
+  // boardSwipeDoc
+  document.ontouchstart=e=>{window._bsx=e.touches[0].clientX;window._bsy=e.touches[0].clientY};
+  document.ontouchend=e=>{if(view!=='board')return;
+    const dx=e.changedTouches[0].clientX-window._bsx,dy=e.changedTouches[0].clientY-window._bsy;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){
+      if(dx<0&&boardTab==='sb'){boardTab='overs';render()}
+      else if(dx>0&&boardTab==='overs'){boardTab='sb';render()}}};
   el.onpointerdown=e=>{sx=e.clientX};
   el.onpointerup=e=>{const dx=e.clientX-sx;
     if(dx<-40&&boardTab==='sb'){boardTab='overs';render()}
@@ -1699,10 +1709,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798721884 -->
+<!-- build 1798722191 -->
 <script>
 (function(){
-  var BUILD='1798721884';
+  var BUILD='1798722191';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
