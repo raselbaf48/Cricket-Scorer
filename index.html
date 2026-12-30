@@ -1101,7 +1101,7 @@ function vEditMatch(){
     });
     html+=`</table>
     <div style="font-weight:600;margin:14px 0 6px">Extras (B, LB, WD, NB, P)</div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap">${num('em-xb-'+ii,x.extras.b)}${num('em-xl-'+ii,x.extras.lb)}${num('em-xw-'+ii,x.extras.wd)}${num('em-xn-'+ii,x.extras.nb)}${num('em-xp-'+ii,x.extras.p||0)}</div>
+    <div style="display:flex;gap:14px">${[['B','em-xb-',x.extras.b],['LB','em-xl-',x.extras.lb],['WD','em-xw-',x.extras.wd],['NB','em-xn-',x.extras.nb],['P','em-xp-',x.extras.p||0]].map(e=>`<div style="text-align:center"><div style="font-weight:600;margin-bottom:4px">${e[0]}</div>${num(e[1]+ii,e[2])}</div>`).join('')}</div>
     </div>`;
   });
   html+=`<button class="btn" onclick="saveEditMatch(false)" style="padding:16px;border-radius:8px">Save</button>
@@ -1391,10 +1391,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798689567 -->
+<!-- build 1798689650 -->
 <script>
 (function(){
-  var BUILD='1798689567';
+  var BUILD='1798689650';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
