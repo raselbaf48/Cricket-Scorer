@@ -1071,7 +1071,6 @@ function matchHead(m,extra){
   return `<div class="mhead"><div class="row1">
   <button class="ic" onclick="view='matches';render()">←</button>
   <span class="ttl">${esc(m.teamA)} v/s ${esc(m.teamB)}</span>
-  <button class="ic" onclick="boardTab='overs';view='board';render()" title="Overs">📈</button>
   ${extra||''}</div></div>`;
 }
 function inningsCard(m,i,title){
@@ -1457,7 +1456,7 @@ function vScore(){
   if(i.wickets>=(m.pp||11)-1)i.done=true;
   const bat=i.batters[i.striker],non=i.batters[i.nonStriker],bowl=i.bowlers[i.bowler];
   const innName=['1st','2nd','3rd','4th'][m.innings.length-1];
-  let html=matchHead(m,`<button class="ic" onclick="boardTab='sb';view='board';render()" title="Scoreboard">▦</button><button class="ic" onclick="matchMenu()">⋮</button>`);
+  let html=matchHead(m,`<button class="ic" onclick="boardTab='sb';view='board';render()" title="Scoreboard"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14H5v-2h5v2zm0-4H5v-2h5v2zm0-4H5V7h5v2zm9 8h-5v-2h5v2zm0-4h-5v-2h5v2zm0-4h-5V7h5v2z"/></svg></button>`);
   html+=`<div class="card"><div style="display:flex;justify-content:space-between">
     <div>${esc(i.battingTeam)}, ${innName} inning</div><div>CRR</div></div>
     <div style="display:flex;justify-content:space-between;align-items:flex-end">
@@ -1590,10 +1589,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798706246 -->
+<!-- build 1798706541 -->
 <script>
 (function(){
-  var BUILD='1798706246';
+  var BUILD='1798706541';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
