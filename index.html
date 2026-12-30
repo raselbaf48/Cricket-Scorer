@@ -825,6 +825,10 @@ function doRetire(){
 function partnershipsModal(){
   const m=cur(),i=inn(m);
   const exTot=(i.extras.b||0)+(i.extras.lb||0)+(i.extras.wd||0)+(i.extras.nb||0)+(i.extras.p||0);
+  // runningPartnership realtime
+  const lastFow=i.fow&&i.fow.length?parseInt((typeof i.fow[i.fow.length-1]==='object'?i.fow[i.fow.length-1].score:(i.fow[i.fow.length-1].match(/^(\d+)-/)||[])[1]))||0:0;
+  const sBat=i.batters[i.striker],nBat=i.batters[i.nonStriker];
+  i.partnerships=[{a:sBat?sBat.name:'',b:nBat?nBat.name:'',runs:Math.max(0,i.score-lastFow),balls:(sBat?sBat.balls:0)+(nBat?nBat.balls:0)}];
   const rows=i.partnerships.map(p=>{
     const a=i.batters.find(b=>b.name===p.a),b=i.batters.find(b=>b.name===p.b);
     const ar=a?a.runs:0,br=b?b.runs:0,tot=Math.max(p.runs,1);
@@ -1644,10 +1648,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798707216 -->
+<!-- build 1798707465 -->
 <script>
 (function(){
-  var BUILD='1798707216';
+  var BUILD='1798707465';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
