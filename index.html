@@ -320,8 +320,14 @@ function shareMatchCard(id){
   const teams=DB.teams.filter(t=>t.name===m.teamA||t.name===m.teamB);
   const payload=btoa(unescape(encodeURIComponent(JSON.stringify({match:m,teams}))));
   const url=location.origin+location.pathname+'#import='+payload;
-  if(navigator.share)navigator.share({title:m.teamA+' v/s '+m.teamB,url}).catch(()=>{});
-  else{navigator.clipboard&&navigator.clipboard.writeText(url);alert('Share link copy hoyeche')}
+  const text=encodeURIComponent(m.teamA+' v/s '+m.teamB+'\n'+url);
+  modal(`<h3>Share match</h3>
+  <button class="opt" onclick="window.open('https://wa.me/?text=${text}','_blank')">WhatsApp</button>
+  <button class="opt" onclick="window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent('${url}'),'_blank')">Facebook</button>
+  <button class="opt" onclick="window.open('https://t.me/share/url?url='+encodeURIComponent('${url}'),'_blank')">Telegram</button>
+  <button class="opt" onclick="navigator.clipboard&&navigator.clipboard.writeText('${url}');closeModal();alert('Link copy hoyeche')">Copy link</button>
+  ${navigator.share?`<button class="opt" onclick="navigator.share({title:'${esc(m.teamA)} v/s ${esc(m.teamB)}',url:'${url}'}).catch(()=>{})">More apps…</button>`:''}
+  <button class="opt" onclick="closeModal()">Cancel</button>`);
 }
 function importFromHash(){
   if(!location.hash.startsWith('#import='))return;
@@ -1541,10 +1547,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798705077 -->
+<!-- build 1798705211 -->
 <script>
 (function(){
-  var BUILD='1798705077';
+  var BUILD='1798705211';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
