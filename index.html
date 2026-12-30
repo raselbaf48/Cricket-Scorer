@@ -231,7 +231,7 @@ function showSuggest(input,forceNames){
   d.innerHTML=names.map(n=>{
     const bw=iB&&iB.bowlers.find(b=>b.name===n);
     const sub=input.id==='newBowler'?`<div style="color:#616161;font-size:13px;line-height:16px">Overs: ${bw?oversFmt(bw.balls):'0.0'}</div>`:'';
-    return `<div data-name="${esc(n)}" style="padding:6px 16px;font-size:15px;cursor:pointer">${esc(n)}${sub}</div>`;
+    return `<div data-name="${esc(n)}" style="padding:8px 16px;font-size:15px;cursor:pointer;border-bottom:1px solid #e0e0e0">${esc(n)}${sub}</div>`;
   }).join('');if(false)d.innerHTML=names.map(n=>`<div data-name="${esc(n)}" style="height:26px;line-height:26px;padding:0 16px;font-size:15px;cursor:pointer">${esc(n)}</div>`).join('');
   document.body.appendChild(d);
   d.querySelectorAll('div').forEach(b=>b.addEventListener('mousedown',e=>{
@@ -920,6 +920,8 @@ function applyName(kind){
 function vChooseBowler(){
   const m=cur(),i=inn(m),names=bowlPlayers(m,i);
   $('#app').innerHTML=`<div class="mhead"><div class="row1"><button class="ic" onclick="view='score';render()">←</button><span class="ttl">Choose bowler</span></div></div>
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;margin-top:12px">
+    <span>${esc(i.battingTeam)}</span><b style="font-size:20px">${scoreDisp(m,i)}</b><span class="muted">(${oversFmt(i.balls)} ov)</span></div>
   <div class="sec">Select a new bowler</div>
   <input id="newBowler" class="uinput" placeholder="Name" style="margin-top:22px">
   <button class="btn" onclick="doneBowler()" style="padding:17px;font-size:17px;font-weight:500;border-radius:8px;margin-top:34px">Done</button>`;
@@ -1664,10 +1666,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798719402 -->
+<!-- build 1798719528 -->
 <script>
 (function(){
-  var BUILD='1798719402';
+  var BUILD='1798719528';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
