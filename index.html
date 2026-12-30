@@ -234,6 +234,11 @@ function hideSuggest(){const d=document.getElementById('suggestBox');if(d)d.remo
 document.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('uinput')){showSuggest(e.target);setTimeout(()=>e.target.scrollIntoView({block:'center',behavior:'smooth'}),350)}});
 document.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.contains('uinput'))showSuggest(e.target)});
 document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('uinput'))showSuggest(e.target)});
+// outsideClose
+document.addEventListener('click',e=>{
+  if(!e.target.closest('[id^="em-kind"]'))document.querySelectorAll('[id^="em-kindlist-"]').forEach(b=>b.innerHTML='');
+  if(!e.target.closest('#suggestBox')&&e.target.tagName!=='INPUT')hideSuggest();
+});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!document.activeElement||document.activeElement.tagName!=='INPUT')hideSuggest()},400));
 if(window.visualViewport){
   const lift=()=>{const kb=window.innerHeight-visualViewport.height-visualViewport.offsetTop;
@@ -1380,10 +1385,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798688513 -->
+<!-- build 1798688924 -->
 <script>
 (function(){
-  var BUILD='1798688513';
+  var BUILD='1798688924';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
