@@ -1520,7 +1520,7 @@ function vScore(){
     <div style="display:flex;justify-content:space-between;align-items:flex-end">
     <div class="bigscore">${scoreDisp(m,i)} <span>(${oversFmt(i.balls)})</span></div><div>${crr}</div></div>
     ${chase?`<div class="muted">${chase}${target?' • Target '+target:''}</div>`:''}
-    ${m.format==='Test'?`<div class="muted">Day-${Math.floor((i.balls/6)/(m.overs||90))+1} &nbsp; Session-${Math.floor((i.balls/6)/(m.sessOvers||30))%3+1} &nbsp;•&nbsp; ${m.overs} overs/day • ${m.sessOvers} overs/session</div>`:''}
+    ${m.format==='Test'?`<div class="muted">Day-${Math.floor((i.balls/6)/(m.overs||90))+1} &nbsp; Session-${Math.floor((i.balls/6)/(m.sessOvers||30))%3+1}</div>`:''}
     </div>`;
   if(m.status==='done')html+=`<div class="result">🏆 ${esc(m.result)}</div>`;
   if(!i.done){
@@ -1664,10 +1664,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798719341 -->
+<!-- build 1798719402 -->
 <script>
 (function(){
-  var BUILD='1798719341';
+  var BUILD='1798719402';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
