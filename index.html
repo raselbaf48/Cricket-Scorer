@@ -1225,6 +1225,17 @@ function scorecardHtml(m){
   }
   if(x.partnerships&&x.partnerships.length){
     s+=`<div style="letter-spacing:1px;margin:22px 0 8px;font-weight:800;color:#1b5e20;font-size:16px">PARTNERSHIPS</div>`;
+    // derivePartRuns
+    const cum={};
+    x.partnerships.forEach(pp=>{
+      if(pp.ar!=null){cum[pp.a]=(cum[pp.a]||0)+pp.ar;cum[pp.b]=(cum[pp.b]||0)+pp.br;return}
+      const ba=x.batters.find(b=>b.name===pp.a),bb=x.batters.find(b=>b.name===pp.b);
+      if(ba&&ba.out&&(!bb||!bb.out)){pp.ar=Math.max(0,ba.runs-(cum[pp.a]||0));pp.br=Math.max(0,(pp.runs||0)-pp.ar)}
+      else if(bb&&bb.out){pp.br=Math.max(0,bb.runs-(cum[pp.b]||0));pp.ar=Math.max(0,(pp.runs||0)-pp.br)}
+      else{pp.ar=pp.runs||0;pp.br=0}
+      pp.ab=pp.balls||0;pp.bb=0;
+      cum[pp.a]=(cum[pp.a]||0)+pp.ar;cum[pp.b]=(cum[pp.b]||0)+pp.br;
+    });
     s+=x.partnerships.map(p0=>{
       let p={...p0};
       const ba=x.batters.find(b=>b.name===p.a),bb=x.batters.find(b=>b.name===p.b);
@@ -1688,10 +1699,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798721739 -->
+<!-- build 1798721884 -->
 <script>
 (function(){
-  var BUILD='1798721739';
+  var BUILD='1798721884';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
