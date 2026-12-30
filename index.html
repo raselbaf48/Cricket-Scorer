@@ -214,7 +214,9 @@ function suggestNames(id){
   const teamMembers=team=>{const t=DB.teams.find(x=>x.name.toLowerCase()===team.toLowerCase());return t?t.players:[]};
   if(id==='wkNew')return i.batters.filter((b,idx)=>!b.out&&idx!==i.striker&&idx!==i.nonStriker&&!/Player \d+$/.test(b.name)).map(b=>b.name);
   if(id==='opS'||id==='opN')return teamMembers(i.battingTeam);
-  if(id==='opB'||id==='newBowler'||id==='wkHelp')return teamMembers(i.bowlingTeam);
+  if(id==='newBowler'){const prev=i.bowlers[i.bowler]?i.bowlers[i.bowler].name:null;
+    return teamMembers(i.bowlingTeam).filter(n=>n!==prev)}
+  if(id==='opB'||id==='wkHelp')return teamMembers(i.bowlingTeam);
   return[];
 }
 function showSuggest(input,forceNames){
@@ -1666,10 +1668,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798719528 -->
+<!-- build 1798719750 -->
 <script>
 (function(){
-  var BUILD='1798719528';
+  var BUILD='1798719750';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
