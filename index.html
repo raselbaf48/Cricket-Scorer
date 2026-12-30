@@ -307,7 +307,7 @@ function cloudPullCS(){
     _csPulling=false;render();cloudSyncCS();
   }).catch(()=>{});
 }
-setTimeout(cloudPullCS,600);
+setTimeout(()=>{cloudPullCS();cloudSyncCS()},600);setInterval(cloudPullCS,20000);
 (function cleanPresets(){let changed=false;DB.teams.forEach(t=>{const b=t.players.length;t.players=t.players.filter(p=>!/Player \d+$/.test(p));if(t.players.length!==b)changed=true});if(changed)save()})();
 function cur(){return DB.matches.find(m=>m.id===curId)}
 function inn(m){return m.innings[m.innings.length-1]}
@@ -1736,10 +1736,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798724394 -->
+<!-- build 1798724568 -->
 <script>
 (function(){
-  var BUILD='1798724394';
+  var BUILD='1798724568';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
