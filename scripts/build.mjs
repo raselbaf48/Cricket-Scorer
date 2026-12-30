@@ -1,7 +1,7 @@
 import {ICONS} from './icons.mjs';
 import {cpSync,existsSync,mkdirSync,readdirSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 rmSync('dist',{recursive:true,force:true});mkdirSync('dist');
-for(const f of ['index.html','manifest.json','privacy.html','delete-account.html','app-version.json','_headers']){
+for(const f of ['index.html','manifest.json','privacy.html','delete-account.html','app-version.json','_headers','sw.js']){
   if(existsSync(f))cpSync(f,'dist/'+f);
 }
 function emit(dir,out){

@@ -1778,10 +1778,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798725444 -->
+<!-- build 1798730792 -->
 <script>
 (function(){
-  var BUILD='1798725444';
+  var BUILD='1798730792';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
@@ -1802,4 +1802,4 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 })();
 </script>
-</body></html>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})</script></body></html>
