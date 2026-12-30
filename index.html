@@ -968,7 +968,7 @@ function applyWicket(kind,helper,crossed,newName,runs){
   snapshot(i);
   let outIdx=kind==='Run out non-striker'?i.nonStriker:i.striker;
   // crossedRunOut: crossed hole onno end er batsman out
-  if(crossed&&kind.startsWith('Run out'))outIdx=(outIdx===i.striker?i.nonStriker:i.striker);
+  if(crossed&&kind.startsWith('Run out')&&!(runs&&runs%2===1))outIdx=(outIdx===i.striker?i.nonStriker:i.striker);
   const bat=i.batters[outIdx],bowl=i.bowlers[i.bowler];
   i.batters[i.striker].balls++;bat.out=true;
   if(runs&&outIdx===i.striker)bat.runs+=runs;
@@ -1664,10 +1664,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798718288 -->
+<!-- build 1798718584 -->
 <script>
 (function(){
-  var BUILD='1798718288';
+  var BUILD='1798718584';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
