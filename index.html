@@ -284,6 +284,7 @@ function cloudSyncCS(){
   if(_csPulling)return;
   clearTimeout(_csTimer);
   _csTimer=setTimeout(()=>{
+    if(!DB.matches.length&&!DB.teams.length)return;
     fetch(CS_CLOUD+'?key=AIzaSyA6KYu_P8_DEOxLNHmnCbRLo1tmSYqunlQ',{
       method:'PATCH',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(DB)},ts:{integerValue:String(Date.now())}}})
@@ -1735,10 +1736,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798724032 -->
+<!-- build 1798724394 -->
 <script>
 (function(){
-  var BUILD='1798724032';
+  var BUILD='1798724394';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
