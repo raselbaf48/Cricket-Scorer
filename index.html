@@ -276,7 +276,37 @@ window.addEventListener('popstate',()=>{
   }
 });
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function save(){localStorage.setItem(KEY,JSON.stringify(DB))}
+function save(){localStorage.setItem(KEY,JSON.stringify(DB));cloudSyncCS()}
+// cloudSyncCS: Firebase cricket-scorer-baf (rasel399486)
+const CS_CLOUD='https://firestore.googleapis.com/v1/projects/cricket-scorer-baf/databases/(default)/documents/cs/main';
+let _csTimer=null,_csPulling=false;
+function cloudSyncCS(){
+  if(_csPulling)return;
+  clearTimeout(_csTimer);
+  _csTimer=setTimeout(()=>{
+    fetch(CS_CLOUD+'?key=AIzaSyA6KYu_P8_DEOxLNHmnCbRLo1tmSYqunlQ',{
+      method:'PATCH',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(DB)},ts:{integerValue:String(Date.now())}}})
+    }).catch(()=>{});
+  },800);
+}
+function cloudPullCS(){
+  fetch(CS_CLOUD+'?key=AIzaSyA6KYu_P8_DEOxLNHmnCbRLo1tmSYqunlQ')
+  .then(r=>r.json()).then(j=>{
+    const s=j&&j.fields&&j.fields.data&&j.fields.data.stringValue;
+    if(!s){cloudSyncCS();return}
+    const cloud=JSON.parse(s);
+    // merge: cloud matches/teams union, local wins same id
+    _csPulling=true;
+    const ids=new Set(DB.matches.map(m=>m.id));
+    (cloud.matches||[]).forEach(m=>{if(!ids.has(m.id))DB.matches.push(m)});
+    const tn=new Set(DB.teams.map(t=>t.name.toLowerCase()));
+    (cloud.teams||[]).forEach(t=>{if(!tn.has(t.name.toLowerCase()))DB.teams.push(t)});
+    localStorage.setItem(KEY,JSON.stringify(DB));
+    _csPulling=false;render();cloudSyncCS();
+  }).catch(()=>{});
+}
+setTimeout(cloudPullCS,600);
 (function cleanPresets(){let changed=false;DB.teams.forEach(t=>{const b=t.players.length;t.players=t.players.filter(p=>!/Player \d+$/.test(p));if(t.players.length!==b)changed=true});if(changed)save()})();
 function cur(){return DB.matches.find(m=>m.id===curId)}
 function inn(m){return m.innings[m.innings.length-1]}
@@ -1705,10 +1735,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798722926 -->
+<!-- build 1798724032 -->
 <script>
 (function(){
-  var BUILD='1798722926';
+  var BUILD='1798724032';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
