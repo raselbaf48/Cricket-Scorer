@@ -216,6 +216,7 @@ function suggestNames(id){
   return[];
 }
 function showSuggest(input,forceNames){
+  document.querySelectorAll('[id^="em-kindlist-"]').forEach(b=>b.innerHTML='');
   // emSuggestNames
   hideSuggest();
   const q=input.value.trim().toLowerCase();
@@ -1051,6 +1052,10 @@ function vEditMatch(){
   m.innings.forEach(x=>{
     // dedupeEdit
     const seenB={};x.bowlers=x.bowlers.filter(b=>{if(seenB[b.name])return false;seenB[b.name]=1;return true});
+    // renumberInAt
+    x.batters.forEach((b,bi)=>{if(!b.inAt)b.inAt=bi+1});
+    x.batters.sort((a,b)=>a.inAt-b.inAt);
+    x.batters.forEach((b,bi)=>b.inAt=bi+1);
     const seenBat={};x.batters=x.batters.filter(b=>{if(seenBat[b.name])return false;seenBat[b.name]=1;return true});
     x.batters=x.batters.filter(b=>!/Player \d+$/.test(b.name));
     x.bowlers=x.bowlers.filter(b=>!/Player \d+$/.test(b.name));
@@ -1116,6 +1121,7 @@ function emSuggest(input,ii){
   showSuggest(input,t?t.players:[]);
 }
 function kindList(ii,bi){
+  hideSuggest();document.querySelectorAll('[id^="em-kindlist-"]').forEach(b=>{if(b.id!=='em-kindlist-'+ii+'-'+bi)b.innerHTML=''});
   const box=document.getElementById('em-kindlist-'+ii+'-'+bi);
   if(box.innerHTML){box.innerHTML='';return}
   box.innerHTML='<div style="position:absolute;left:0;right:0;top:100%;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:200;border-radius:2px">'
@@ -1385,10 +1391,10 @@ applyTheme();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798688991 -->
+<!-- build 1798689410 -->
 <script>
 (function(){
-  var BUILD='1798688991';
+  var BUILD='1798689410';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
