@@ -289,7 +289,7 @@ function cloudSyncCS(){
     if(!DB.matches.length&&!DB.teams.length)return;
     fetch(CS_CLOUD+'?key=AIzaSyA6KYu_P8_DEOxLNHmnCbRLo1tmSYqunlQ',{
       method:'PATCH',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(DB)},ts:{integerValue:String(Date.now())}}})
+      body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(DB,(k,v)=>k==='photos'||k==='history'?undefined:v)},ts:{integerValue:String(Date.now())}}})
     }).catch(()=>{});
   },800);
 }
@@ -1778,10 +1778,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798725044 -->
+<!-- build 1798725203 -->
 <script>
 (function(){
-  var BUILD='1798725044';
+  var BUILD='1798725203';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
