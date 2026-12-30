@@ -1133,15 +1133,22 @@ function scorecardHtml(m){
   const ex=x.extras,exTot=(ex.b||0)+(ex.lb||0)+(ex.wd||0)+(ex.nb||0)+(ex.p||0);
   s+=`<div style="padding:14px 2px;border-bottom:1px solid #e0e0e0">Extras: <b>${exTot}</b> <span class="muted">${ex.b||0}b, ${ex.lb||0}lb, ${ex.wd||0}wd, ${ex.nb||0}nb${ex.p?', '+ex.p+'p':''}</span></div>`;
   s+=`<div style="padding:14px 2px;border-bottom:1px solid #e0e0e0"><b>Total</b> <b>${x.score}-${x.wickets}</b> <span class="muted">(${oversFmt(x.balls)} Ov, RR ${x.balls?(x.score/(x.balls/6)).toFixed(2):'0.00'})</span></div>`;
-  if(yet.length)s+=`<div class="muted" style="letter-spacing:1px;margin:18px 0 8px">YET TO BAT</div>`
+  if(yet.length)s+=`<div style="letter-spacing:1px;margin:18px 0 8px;font-weight:800;color:#1b5e20;font-size:16px">YET TO BAT</div>`
     +`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">`
     +yet.map(b=>`<div style="font-size:15px">${esc(b.name)}</div>`).join('')+`</div>`;
-  s+=`<div class="muted" style="letter-spacing:1px;margin:22px 0 8px">BOWLING</div>`;
+  s+=`<div style="letter-spacing:1px;margin:22px 0 8px;font-weight:800;color:#1b5e20;font-size:16px">BOWLING</div>`;
   s+=`<table class="sb"><tr><th>Bowler</th><th class="r">O</th><th class="r">M</th><th class="r">R</th><th class="r">W</th><th class="r">Eco</th></tr>`
     +x.bowlers.filter(b=>b.balls>0||b.wickets>0).map(b=>`<tr><td>${esc(b.name)}</td><td class="r">${oversFmt(b.balls)}</td><td class="r">${b.maidens||0}</td><td class="r">${b.runs}</td><td class="r"><b>${b.wickets}</b></td><td class="r">${econ(b.runs,b.balls)}</td></tr>`).join('')
     +`</table>`;
+  // deriveFow
+  if((!x.fow||!x.fow.length)&&x.batters.some(b=>b.out)){
+    x.fow=x.batters.filter(b=>b.out).map(b=>({name:b.name,score:b.fowScore||'',over:b.fowOver||''}));
+  }
+  if((!x.partnerships||!x.partnerships.length)&&x.fow&&x.fow.length){
+    let prev=0;x.partnerships=x.fow.map(f=>{const sc=parseInt(f.score)||prev;const p={a:'',b:f.name,runs:sc-prev,balls:0};prev=sc;return p});
+  }
   if(x.fow&&x.fow.length){
-    s+=`<div class="muted" style="letter-spacing:1px;margin:22px 0 8px">FALL OF WICKETS</div>`;
+    s+=`<div style="letter-spacing:1px;margin:22px 0 8px;font-weight:800;color:#1b5e20;font-size:16px">FALL OF WICKETS</div>`;
     s+=`<table class="sb"><tr><th>Batter</th><th class="r">Score</th><th class="r">Over</th></tr>`
       +x.fow.map((f,i)=>{
         if(typeof f==='string'){const mm=f.match(/^(\d+)-(\d+) \((.+), ([\d.]+) ov\)/);
@@ -1150,7 +1157,7 @@ function scorecardHtml(m){
       +`</table>`;
   }
   if(x.partnerships&&x.partnerships.length){
-    s+=`<div class="muted" style="letter-spacing:1px;margin:22px 0 8px">PARTNERSHIPS</div>`;
+    s+=`<div style="letter-spacing:1px;margin:22px 0 8px;font-weight:800;color:#1b5e20;font-size:16px">PARTNERSHIPS</div>`;
     s+=x.partnerships.map(p=>`<div style="display:flex;justify-content:space-between;padding:10px 2px;border-bottom:1px solid #e0e0e0">
       <div>${esc(p.a||'')}<div class="muted">${p.ar||0} (${p.ab||0})</div></div>
       <div style="text-align:center"><b style="color:#e65100">${p.runs||0}</b> <span class="muted">(${p.balls||0})</span></div>
@@ -1606,10 +1613,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798706619 -->
+<!-- build 1798706956 -->
 <script>
 (function(){
-  var BUILD='1798706619';
+  var BUILD='1798706956';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
