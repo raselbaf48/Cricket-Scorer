@@ -25,7 +25,16 @@ public class MainActivity extends Activity {
     private static final int FILE_REQ=1001;
     private int lastKbCss=-1;
     public class Bridge {
-        @JavascriptInterface public int getVersionCode(){ return 10; }
+        @JavascriptInterface public int getVersionCode(){ return 11; }
+        @JavascriptInterface public void shareText(String title,String text){
+            runOnUiThread(()->{
+                Intent intent=new Intent(Intent.ACTION_SEND);
+                intent.setType("text/plain");
+                intent.putExtra(Intent.EXTRA_SUBJECT,title);
+                intent.putExtra(Intent.EXTRA_TEXT,text);
+                startActivity(Intent.createChooser(intent,title));
+            });
+        }
         @JavascriptInterface public boolean isNativePlatform(){ return true; }
         @JavascriptInterface public void downloadAndInstall(String url){
             String full = url.startsWith("http") ? url : "https://cricket-scorer-baf.pages.dev" + url;
