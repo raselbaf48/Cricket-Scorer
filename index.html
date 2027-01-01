@@ -306,7 +306,7 @@ function cloudPullCS(){
     const tn=new Set(DB.teams.map(t=>t.name.toLowerCase()));
     (cloud.teams||[]).forEach(t=>{if(!tn.has(t.name.toLowerCase()))DB.teams.push(t)});
     localStorage.setItem(KEY,JSON.stringify(DB));
-    _csPulling=false;render();cloudSyncCS();
+    _csPulling=false;if(!(document.activeElement&&document.activeElement.tagName==='INPUT'))render();cloudSyncCS();
   }).catch(()=>{});
 }
 function syncNowCS(el){if(el)el.style.animation='spinCS 1s linear infinite';
@@ -1780,10 +1780,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798913143 -->
+<!-- build 1798913219 -->
 <script>
 (function(){
-  var BUILD='1798913143';
+  var BUILD='1798913219';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
