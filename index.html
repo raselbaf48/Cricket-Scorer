@@ -1123,8 +1123,8 @@ function ball(type,runs){
   const bat=i.batters[i.striker],bowl=i.bowlers[i.bowler];
   let label='',legal=true,batRuns=0,teamRuns=0,bowlRuns=0;
   if(type==='run'){batRuns=runs;teamRuns=runs;bowlRuns=runs;label=''+runs;bat.balls++}
-  else if(type==='wd'){const pen=m.set?m.set.wdRun:1;legal=m.set?!m.set.wdRe:false;i.extras.wd+=pen+runs;teamRuns=pen+runs;bowlRuns=pen+runs;label=runs?`Wd+${runs}`:'Wd'}
-  else if(type==='nb'){const pen=m.set?m.set.nbRun:1;legal=m.set?!m.set.nbRe:false;i.extras.nb+=pen+runs;batRuns=runs;teamRuns=pen+runs;bowlRuns=pen+runs;label=runs?`Nb+${runs}`:'Nb';bat.balls++}
+  else if(type==='wd'){const pen=m.set?m.set.wdRun:1;legal=false;i.extras.wd+=pen+runs;teamRuns=pen+runs;bowlRuns=pen+runs;label=runs?`Wd+${runs}`:'Wd'}
+  else if(type==='nb'){const pen=m.set?m.set.nbRun:1;legal=false;i.extras.nb+=pen+runs;batRuns=runs;teamRuns=pen+runs;bowlRuns=pen+runs;label=runs?`Nb+${runs}`:'Nb';bat.balls++}
   else if(type==='b'||type==='lb'){i.extras[type]+=runs;teamRuns=runs;label=(type==='b'?'B':'Lb')+runs;bat.balls++}
   bat.runs+=batRuns;if(batRuns===4)bat.fours++;if(batRuns===6)bat.sixes++;
   i.score+=teamRuns;bowl.runs+=bowlRuns;
@@ -1780,10 +1780,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798910484 -->
+<!-- build 1798913143 -->
 <script>
 (function(){
-  var BUILD='1798910484';
+  var BUILD='1798913143';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
