@@ -211,7 +211,9 @@ function saveSet(){localStorage.setItem('cricketScorer.set',JSON.stringify(SET))
 const $=s=>document.querySelector(s);
 
 function suggestNames(id){
-  if(id==='tA'||id==='tB')return DB.teams.map(t=>t.name);
+  if(id==='tA'||id==='tB'){const other=document.getElementById(id==='tA'?'tB':'tA');
+    const ov=other?other.value.trim().toLowerCase():'';
+    return DB.teams.map(t=>t.name).filter(n=>n.toLowerCase()!==ov)}
   const m=(typeof pendingMatch!=='undefined'&&pendingMatch)||cur();if(!m)return[];
   const i=inn(m);
   const teamMembers=team=>{const t=DB.teams.find(x=>x.name.toLowerCase()===team.toLowerCase());return t?t.players:[]};
@@ -1780,10 +1782,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798913219 -->
+<!-- build 1798922558 -->
 <script>
 (function(){
-  var BUILD='1798913219';
+  var BUILD='1798922558';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
