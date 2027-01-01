@@ -212,7 +212,7 @@ const $=s=>document.querySelector(s);
 
 function suggestNames(id){
   if(id==='tA'||id==='tB')return DB.teams.map(t=>t.name);
-  const m=cur();if(!m)return[];
+  const m=(typeof pendingMatch!=='undefined'&&pendingMatch)||cur();if(!m)return[];
   const i=inn(m);
   const teamMembers=team=>{const t=DB.teams.find(x=>x.name.toLowerCase()===team.toLowerCase());return t?t.players:[]};
   if(id==='wkNew')return i.batters.filter((b,idx)=>!b.out&&idx!==i.striker&&idx!==i.nonStriker&&!/Player \d+$/.test(b.name)).map(b=>b.name);
@@ -840,16 +840,18 @@ function vOpening(){
   const i=inn(m),bowlNames=bowlPlayers(m,i);
   $('#app').innerHTML=`<div class="mhead"><div class="row1"><button class="ic" onclick="view='new';render()">←</button><span class="ttl">Select Opening players</span></div></div>
   <div class="sec">Striker</div>
-  <div class="card"><input id="opS" class="uinput" placeholder="Player name" value="${esc(i.batters[0].name)}"></div>
+  <div class="card"><input id="opS" class="uinput" placeholder="Player name" ></div>
   <div class="sec">Non-striker</div>
-  <div class="card"><input id="opN" class="uinput" placeholder="Player name" value="${esc(i.batters[1].name)}"></div>
+  <div class="card"><input id="opN" class="uinput" placeholder="Player name" ></div>
   <div class="sec">Opening bowler</div>
-  <div class="card"><input id="opB" class="uinput" placeholder="Player name" value="${esc(bowlNames[0]||'')}"></div>
+  <div class="card"><input id="opB" class="uinput" placeholder="Player name" ></div>
   <button class="btn" onclick="confirmOpening()" style="padding:17px;font-size:17px;font-weight:500;border-radius:8px;margin-top:26px">Start match</button>`;
 }
 function confirmOpening(){
   const m=pendingMatch||cur(),i=inn(m);
   const s=$('#opS').value.trim(),n=$('#opN').value.trim(),b=$('#opB').value.trim();
+  if(!s||!n||!b){alert('Striker, Non-striker ar Opening bowler select koro');return}
+  if(s.toLowerCase()===n.toLowerCase()){alert('Striker ar Non-striker same hbe na');return}
   if(s)i.batters[0].name=s;
   if(n)i.batters[1].name=n;
   ensureTeam(i.battingTeam,[s,n].filter(Boolean));
@@ -1778,10 +1780,10 @@ applyTheme();importFromHash();render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
-<!-- build 1798730792 -->
+<!-- build 1798910484 -->
 <script>
 (function(){
-  var BUILD='1798730792';
+  var BUILD='1798910484';
   function check(){
     fetch('/?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       var m=t.match(/<!-- build (\d+) -->/);
